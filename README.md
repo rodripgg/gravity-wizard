@@ -71,4 +71,26 @@ Si el jugador sale de los límites de la cámara (`CameraBounds`), muere.
   GODOT=/ruta/a/godot tests/run.sh all
   ```
 
+## Publicar en la web (Cloudflare Workers)
+
+El preset de exportación **Web** ya está en `export_presets.cfg`. No usa hilos, así
+que no hacen falta cabeceras COOP/COEP.
+
+Cloudflare Workers no acepta archivos de más de 25 MiB, y `index.wasm` pesa unos
+38 MB. Por eso `tools/build_web.sh` lo sube comprimido (`index.wasm.gz`, unos 9 MB)
+y un pequeño script inyectado en el HTML lo descomprime en el navegador.
+
+**Despliegue manual**
+```bash
+python3 tools/fetch_web_templates.py                 # plantillas Web (o instálalas desde el editor)
+GODOT=/ruta/a/godot tools/build_web.sh               # genera build/web
+npx wrangler login                                   # solo la primera vez
+npx wrangler deploy                                  # publica en https://gravity-wizard.<tu-subdominio>.workers.dev
+```
+
+**Despliegue automático**: `.github/workflows/deploy-web.yml` exporta y despliega
+en cada push a `main`. Solo tienes que añadir en GitHub (Settings → Secrets and
+variables → Actions) los secretos `CLOUDFLARE_API_TOKEN` (token con la plantilla
+"Edit Cloudflare Workers") y `CLOUDFLARE_ACCOUNT_ID`.
+
 Gráficos: Kenney (Pixel Platformer).

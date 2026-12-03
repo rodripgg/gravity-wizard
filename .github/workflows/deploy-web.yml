@@ -1,0 +1,30 @@
+# Exporta el juego para Web y lo despliega en Cloudflare Workers en cada push a main.
+# Requiere los secretos del repositorio CLOUDFLARE_API_TOKEN y CLOUDFLARE_ACCOUNT_ID.
+name: Desplegar en Cloudflare Workers
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar Godot 4.6 y plantillas Web
+        run: |
+          curl -sSL -o godot.zip https://github.com/godotengine/godot/releases/download/4.6-stable/Godot_v4.6-stable_linux.x86_64.zip
+          unzip -q godot.zip
+          python3 tools/fetch_web_templates.py 4.6
+
+      - name: Exportar para Web
+        run: GODOT=$PWD/Godot_v4.6-stable_linux.x86_64 tools/build_web.sh
+
+      - name: Desplegar
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy
