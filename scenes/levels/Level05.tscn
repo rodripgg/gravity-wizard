@@ -1,0 +1,202 @@
+[gd_scene format=4]
+
+[ext_resource type="Script" uid="uid://buam1t01vpsm6" path="res://scripts/levels/level_01.gd" id="1_level"]
+[ext_resource type="TileSet" uid="uid://clm84mvai7xt3" path="res://assets/sprites/tiles/KennieTileMapBackground.tres" id="2_bgset"]
+[ext_resource type="TileSet" uid="uid://bcjmjyq4txmbn" path="res://assets/sprites/tiles/KennieTileMapPlatformer.tres" id="3_tiles"]
+[ext_resource type="PackedScene" uid="uid://c1st5f6s64oob" path="res://scenes/player/Player.tscn" id="4_player"]
+[ext_resource type="PackedScene" uid="uid://b0ru650bbum1k" path="res://scenes/objects/Spike.tscn" id="5_spike"]
+[ext_resource type="PackedScene" uid="uid://b6wfomgcyv100" path="res://scenes/objects/GravityBox.tscn" id="6_box"]
+[ext_resource type="PackedScene" uid="uid://o65ipw740s2d" path="res://scenes/objects/Diamond.tscn" id="7_diamond"]
+[ext_resource type="PackedScene" uid="uid://xvs5bw1morq2" path="res://scenes/objects/PresureButton.tscn" id="8_button"]
+[ext_resource type="Script" uid="uid://b21acq4jk6qvc" path="res://scripts/objects/brigde.gd" id="9_bridge"]
+[ext_resource type="PackedScene" path="res://scenes/objects/Lever.tscn" id="10_lever"]
+[ext_resource type="PackedScene" path="res://scenes/objects/Key.tscn" id="11_key"]
+[ext_resource type="PackedScene" path="res://scenes/objects/LockBlock.tscn" id="12_lock"]
+[ext_resource type="PackedScene" path="res://scenes/objects/Spring.tscn" id="13_spring"]
+[ext_resource type="PackedScene" path="res://scenes/objects/ManaOrb.tscn" id="14_orb"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_a"]
+size = Vector2(216, 18)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_b"]
+size = Vector2(216, 18)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_c"]
+size = Vector2(18, 198)
+
+[node name="Level05" type="Node2D"]
+script = ExtResource("1_level")
+level_number = 5
+level_title = "Palancas"
+level_hint = "Dispara a las palancas para activarlas... y otra vez para desactivarlas."
+
+[node name="TileMapLayer2" type="TileMapLayer" parent="."]
+scale = Vector2(6, 6)
+tile_map_data = PackedByteArray("AAD+//7/AAAGAAAAAAD///7/AAAHAAAAAAAAAP7/AAAGAAAAAAABAP7/AAAHAAAAAAACAP7/AAAGAAAAAAADAP7/AAAHAAAAAAAEAP7/AAAGAAAAAAAFAP7/AAAHAAAAAAAGAP7/AAAGAAAAAAAHAP7/AAAHAAAAAAAIAP7/AAAGAAAAAAD+////AAAGAAAAAAD/////AAAHAAAAAAAAAP//AAAGAAAAAAABAP//AAAHAAAAAAACAP//AAAGAAAAAAADAP//AAAHAAAAAAAEAP//AAAGAAAAAAAFAP//AAAHAAAAAAAGAP//AAAGAAAAAAAHAP//AAAHAAAAAAAIAP//AAAGAAAAAAD+/wAAAAAGAAEAAAD//wAAAAAHAAEAAAAAAAAAAAAGAAEAAAABAAAAAAAHAAEAAAACAAAAAAAGAAEAAAADAAAAAAAHAAEAAAAEAAAAAAAGAAEAAAAFAAAAAAAHAAEAAAAGAAAAAAAGAAEAAAAHAAAAAAAHAAEAAAAIAAAAAAAGAAEAAAD+/wEAAAAGAAIAAAD//wEAAAAHAAIAAAAAAAEAAAAGAAIAAAABAAEAAAAHAAIAAAACAAEAAAAGAAIAAAADAAEAAAAHAAIAAAAEAAEAAAAGAAIAAAAFAAEAAAAHAAIAAAAGAAEAAAAGAAIAAAAHAAEAAAAHAAIAAAAIAAEAAAAGAAIAAAD+/wIAAAAGAAIAAAD//wIAAAAHAAIAAAAAAAIAAAAGAAIAAAABAAIAAAAHAAIAAAACAAIAAAAGAAIAAAADAAIAAAAHAAIAAAAEAAIAAAAGAAIAAAAFAAIAAAAHAAIAAAAGAAIAAAAGAAIAAAAHAAIAAAAHAAIAAAAIAAIAAAAGAAIAAAD+/wMAAAAGAAIAAAD//wMAAAAHAAIAAAAAAAMAAAAGAAIAAAABAAMAAAAHAAIAAAACAAMAAAAGAAIAAAADAAMAAAAHAAIAAAAEAAMAAAAGAAIAAAAFAAMAAAAHAAIAAAAGAAMAAAAGAAIAAAAHAAMAAAAHAAIAAAAIAAMAAAAGAAIAAAA=")
+tile_set = ExtResource("2_bgset")
+
+[node name="Interactables" type="Node2D" parent="."]
+
+[node name="BridgeA" type="StaticBody2D" parent="Interactables"]
+position = Vector2(180, 200)
+script = ExtResource("9_bridge")
+starts_active = false
+inverted = false
+reveal_vertically = false
+
+[node name="VisualPivot" type="Node2D" parent="Interactables/BridgeA"]
+
+[node name="TileMapLayer" type="TileMapLayer" parent="Interactables/BridgeA/VisualPivot"]
+tile_map_data = PackedByteArray("AAAAAAAAAAAIAAIAAAABAAAAAAAJAAIAAAACAAAAAAAJAAIAAAADAAAAAAAJAAIAAAAEAAAAAAAJAAIAAAAFAAAAAAAJAAIAAAAGAAAAAAAJAAIAAAAHAAAAAAAJAAIAAAAIAAAAAAAJAAIAAAAJAAAAAAAJAAIAAAAKAAAAAAAJAAIAAAALAAAAAAAKAAIAAAA=")
+tile_set = ExtResource("3_tiles")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Interactables/BridgeA"]
+position = Vector2(108, 9)
+shape = SubResource("RectangleShape2D_a")
+disabled = true
+
+[node name="BridgeB" type="StaticBody2D" parent="Interactables"]
+position = Vector2(504, 200)
+script = ExtResource("9_bridge")
+starts_active = false
+inverted = false
+reveal_vertically = false
+
+[node name="VisualPivot" type="Node2D" parent="Interactables/BridgeB"]
+
+[node name="TileMapLayer" type="TileMapLayer" parent="Interactables/BridgeB/VisualPivot"]
+tile_map_data = PackedByteArray("AAAAAAAAAAAIAAIAAAABAAAAAAAJAAIAAAACAAAAAAAJAAIAAAADAAAAAAAJAAIAAAAEAAAAAAAJAAIAAAAFAAAAAAAJAAIAAAAGAAAAAAAJAAIAAAAHAAAAAAAJAAIAAAAIAAAAAAAJAAIAAAAJAAAAAAAJAAIAAAAKAAAAAAAJAAIAAAALAAAAAAAKAAIAAAA=")
+tile_set = ExtResource("3_tiles")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Interactables/BridgeB"]
+position = Vector2(108, 9)
+shape = SubResource("RectangleShape2D_b")
+disabled = true
+
+[node name="BridgeC" type="StaticBody2D" parent="Interactables"]
+position = Vector2(756, 0)
+script = ExtResource("9_bridge")
+starts_active = false
+inverted = false
+reveal_vertically = true
+
+[node name="VisualPivot" type="Node2D" parent="Interactables/BridgeC"]
+
+[node name="TileMapLayer" type="TileMapLayer" parent="Interactables/BridgeC/VisualPivot"]
+tile_map_data = PackedByteArray("AAAAAAAAAAAJAAAAAAAAAAEAAAAJAAAAAAAAAAIAAAAJAAAAAAAAAAMAAAAJAAAAAAAAAAQAAAAJAAAAAAAAAAUAAAAJAAAAAAAAAAYAAAAJAAAAAAAAAAcAAAAJAAAAAAAAAAgAAAAJAAAAAAAAAAkAAAAJAAAAAAAAAAoAAAAJAAAAAAA=")
+tile_set = ExtResource("3_tiles")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Interactables/BridgeC"]
+position = Vector2(9, 99)
+shape = SubResource("RectangleShape2D_c")
+disabled = true
+
+[node name="Lever" parent="Interactables" instance=ExtResource("10_lever")]
+position = Vector2(567, 81)
+rotation = 3.1415927
+targets = Array[NodePath]([NodePath("../BridgeB"), NodePath("../BridgeC")])
+
+[node name="Lever2" parent="Interactables" instance=ExtResource("10_lever")]
+position = Vector2(405, 135)
+targets = Array[NodePath]([NodePath("../BridgeA")])
+
+[node name="Diamond" parent="Interactables" instance=ExtResource("7_diamond")]
+position = Vector2(819, 189)
+next_level_path = "res://scenes/levels/Level06.tscn"
+
+[node name="TileMapLayer" type="TileMapLayer" parent="."]
+tile_map_data = PackedByteArray("AAAAAAAAAAADAAYAAAAvAAAAAAABAAYAAAAAAAEAAAADAAYAAAAvAAEAAAABAAYAAAAAAAIAAAADAAYAAAAvAAIAAAABAAYAAAAAAAMAAAADAAYAAAAeAAMAAAABAAAAAAAfAAMAAAACAAAAAAAgAAMAAAADAAAAAAAvAAMAAAABAAYAAAAAAAQAAAADAAYAAAAvAAQAAAABAAYAAAAAAAUAAAADAAYAAAAvAAUAAAABAAYAAAAAAAYAAAADAAYAAAAvAAYAAAABAAYAAAAAAAcAAAADAAYAAAAvAAcAAAABAAYAAAAAAAgAAAADAAYAAAAWAAgAAAABAAEAAAAXAAgAAAADAAEAAAAvAAgAAAABAAYAAAAAAAkAAAADAAYAAAAWAAkAAAABAAYAAAAXAAkAAAADAAYAAAAvAAkAAAABAAYAAAAAAAoAAAADAAYAAAAWAAoAAAABAAYAAAAXAAoAAAADAAYAAAAbAAoAAAAFAAYAAAAvAAoAAAABAAYAAAAAAAsAAAACAAYAAAABAAsAAAACAAEAAAACAAsAAAACAAEAAAADAAsAAAACAAEAAAAEAAsAAAACAAEAAAAFAAsAAAACAAEAAAAGAAsAAAACAAEAAAAHAAsAAAACAAEAAAAIAAsAAAACAAEAAAAJAAsAAAADAAEAAAAWAAsAAAABAAYAAAAXAAsAAAACAAYAAAAYAAsAAAACAAEAAAAZAAsAAAACAAEAAAAaAAsAAAACAAEAAAAbAAsAAAADAAEAAAAoAAsAAAABAAEAAAApAAsAAAACAAEAAAAqAAsAAAACAAEAAAArAAsAAAACAAEAAAAsAAsAAAACAAEAAAAtAAsAAAACAAEAAAAuAAsAAAACAAEAAAAvAAsAAAACAAYAAAAAAAwAAAACAAYAAAABAAwAAAACAAYAAAACAAwAAAACAAYAAAADAAwAAAACAAYAAAAEAAwAAAACAAYAAAAFAAwAAAACAAYAAAAGAAwAAAACAAYAAAAHAAwAAAACAAYAAAAIAAwAAAACAAYAAAAJAAwAAAADAAYAAAAWAAwAAAABAAYAAAAXAAwAAAACAAYAAAAYAAwAAAACAAYAAAAZAAwAAAACAAYAAAAaAAwAAAACAAYAAAAbAAwAAAADAAYAAAAoAAwAAAABAAYAAAApAAwAAAACAAYAAAAqAAwAAAACAAYAAAArAAwAAAACAAYAAAAsAAwAAAACAAYAAAAtAAwAAAACAAYAAAAuAAwAAAACAAYAAAAvAAwAAAACAAYAAAAAAA0AAAACAAYAAAABAA0AAAACAAYAAAACAA0AAAACAAYAAAADAA0AAAACAAYAAAAEAA0AAAACAAYAAAAFAA0AAAACAAYAAAAGAA0AAAACAAYAAAAHAA0AAAACAAYAAAAIAA0AAAACAAYAAAAJAA0AAAACAAYAAAAKAA0AAAACAAEAAAALAA0AAAACAAEAAAAMAA0AAAACAAEAAAANAA0AAAACAAEAAAAOAA0AAAACAAEAAAAPAA0AAAACAAEAAAAQAA0AAAACAAEAAAARAA0AAAACAAEAAAASAA0AAAACAAEAAAATAA0AAAACAAEAAAAUAA0AAAACAAEAAAAVAA0AAAACAAEAAAAWAA0AAAACAAYAAAAXAA0AAAACAAYAAAAYAA0AAAACAAYAAAAZAA0AAAACAAYAAAAaAA0AAAACAAYAAAAbAA0AAAACAAYAAAAcAA0AAAACAAEAAAAdAA0AAAACAAEAAAAeAA0AAAACAAEAAAAfAA0AAAACAAEAAAAgAA0AAAACAAEAAAAhAA0AAAACAAEAAAAiAA0AAAACAAEAAAAjAA0AAAACAAEAAAAkAA0AAAACAAEAAAAlAA0AAAACAAEAAAAmAA0AAAACAAEAAAAnAA0AAAACAAEAAAAoAA0AAAACAAYAAAApAA0AAAACAAYAAAAqAA0AAAACAAYAAAArAA0AAAACAAYAAAAsAA0AAAACAAYAAAAtAA0AAAACAAYAAAAuAA0AAAACAAYAAAAvAA0AAAACAAYAAAA=")
+tile_set = ExtResource("3_tiles")
+
+[node name="PlayerSpawn" type="Marker2D" parent="."]
+position = Vector2(63, 172)
+
+[node name="Objects" type="Node2D" parent="."]
+
+[node name="Hazards" type="Node2D" parent="."]
+
+[node name="Spike" parent="Hazards" instance=ExtResource("5_spike")]
+position = Vector2(189, 225)
+
+[node name="Spike2" parent="Hazards" instance=ExtResource("5_spike")]
+position = Vector2(207, 225)
+
+[node name="Spike3" parent="Hazards" instance=ExtResource("5_spike")]
+position = Vector2(225, 225)
+
+[node name="Spike4" parent="Hazards" instance=ExtResource("5_spike")]
+position = Vector2(243, 225)
+
+[node name="Spike5" parent="Hazards" instance=ExtResource("5_spike")]
+position = Vector2(261, 225)
+
+[node name="Spike6" parent="Hazards" instance=ExtResource("5_spike")]
+position = Vector2(279, 225)
+
+[node name="Spike7" parent="Hazards" instance=ExtResource("5_spike")]
+position = Vector2(297, 225)
+
+[node name="Spike8" parent="Hazards" instance=ExtResource("5_spike")]
+position = Vector2(315, 225)
+
+[node name="Spike9" parent="Hazards" instance=ExtResource("5_spike")]
+position = Vector2(333, 225)
+
+[node name="Spike10" parent="Hazards" instance=ExtResource("5_spike")]
+position = Vector2(351, 225)
+
+[node name="Spike11" parent="Hazards" instance=ExtResource("5_spike")]
+position = Vector2(369, 225)
+
+[node name="Spike12" parent="Hazards" instance=ExtResource("5_spike")]
+position = Vector2(387, 225)
+
+[node name="Spike13" parent="Hazards" instance=ExtResource("5_spike")]
+position = Vector2(513, 225)
+
+[node name="Spike14" parent="Hazards" instance=ExtResource("5_spike")]
+position = Vector2(531, 225)
+
+[node name="Spike15" parent="Hazards" instance=ExtResource("5_spike")]
+position = Vector2(549, 225)
+
+[node name="Spike16" parent="Hazards" instance=ExtResource("5_spike")]
+position = Vector2(567, 225)
+
+[node name="Spike17" parent="Hazards" instance=ExtResource("5_spike")]
+position = Vector2(585, 225)
+
+[node name="Spike18" parent="Hazards" instance=ExtResource("5_spike")]
+position = Vector2(603, 225)
+
+[node name="Spike19" parent="Hazards" instance=ExtResource("5_spike")]
+position = Vector2(621, 225)
+
+[node name="Spike20" parent="Hazards" instance=ExtResource("5_spike")]
+position = Vector2(639, 225)
+
+[node name="Spike21" parent="Hazards" instance=ExtResource("5_spike")]
+position = Vector2(657, 225)
+
+[node name="Spike22" parent="Hazards" instance=ExtResource("5_spike")]
+position = Vector2(675, 225)
+
+[node name="Spike23" parent="Hazards" instance=ExtResource("5_spike")]
+position = Vector2(693, 225)
+
+[node name="Spike24" parent="Hazards" instance=ExtResource("5_spike")]
+position = Vector2(711, 225)
+
+[node name="Player" parent="." instance=ExtResource("4_player")]
+position = Vector2(63, 172)
+death_restart_delay = 2.0
+death_bounce_horizontal_force = 16.0
+death_bounce_vertical_force = 32.0
+
+[node name="CameraBounds" type="Node2D" parent="."]
+
+[node name="TopLeft" type="Marker2D" parent="CameraBounds"]
+position = Vector2(0, 0)
+
+[node name="BottomRight" type="Marker2D" parent="CameraBounds"]
+position = Vector2(864, 252)

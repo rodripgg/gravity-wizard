@@ -2,6 +2,11 @@ extends StaticBody2D
 
 @export var starts_active: bool = false
 @export var animation_time: float = 0.25
+## Si es true, la señal se invierte: set_active(true) oculta el puente.
+## Útil para compuertas (Gate) que están cerradas y se abren con un botón o palanca.
+@export var inverted: bool = false
+## Si es true, el puente aparece/desaparece fila por fila (útil para compuertas verticales).
+@export var reveal_vertically: bool = false
 
 @onready var bridge_tilemap: TileMapLayer = $VisualPivot/TileMapLayer
 @onready var collision_shape: CollisionShape2D = $CollisionShape2D
@@ -12,6 +17,7 @@ var bridge_tween: Tween
 
 var bridge_cells: Array[Dictionary] = []
 var bridge_columns: Array[int] = []
+var bridge_rows: Array[int] = []
 
 
 func _ready() -> void:
@@ -27,7 +33,9 @@ func _ready() -> void:
 		apply_visual_progress(0.0)
 
 
-func set_active(value: bool) -> void:
+func set_active(signal_value: bool) -> void:
+	var value: bool = signal_value != inverted
+
 	if value == is_active:
 		return
 
@@ -56,6 +64,7 @@ func set_active(value: bool) -> void:
 func cache_bridge_tiles() -> void:
 	bridge_cells.clear()
 	bridge_columns.clear()
+	bridge_rows.clear()
 
 	var used_cells: Array[Vector2i] = bridge_tilemap.get_used_cells()
 
@@ -74,7 +83,11 @@ func cache_bridge_tiles() -> void:
 		if not bridge_columns.has(coords.x):
 			bridge_columns.append(coords.x)
 
+		if not bridge_rows.has(coords.y):
+			bridge_rows.append(coords.y)
+
 	bridge_columns.sort()
+	bridge_rows.sort()
 
 
 func apply_visual_progress(progress: float) -> void:
@@ -88,18 +101,20 @@ func apply_visual_progress(progress: float) -> void:
 	if visual_progress <= 0.0:
 		return
 
-	var columns_to_show: int = int(ceil(float(bridge_columns.size()) * visual_progress))
-	columns_to_show = clamp(columns_to_show, 0, bridge_columns.size())
+	var lines: Array[int] = bridge_rows if reveal_vertically else bridge_columns
+	var lines_to_show: int = int(ceil(float(lines.size()) * visual_progress))
+	lines_to_show = clamp(lines_to_show, 0, lines.size())
 
-	if columns_to_show <= 0:
+	if lines_to_show <= 0:
 		return
 
-	var max_visible_column: int = bridge_columns[columns_to_show - 1]
+	var max_visible_line: int = lines[lines_to_show - 1]
 
 	for cell_data: Dictionary in bridge_cells:
 		var coords: Vector2i = cell_data["coords"]
+		var line: int = coords.y if reveal_vertically else coords.x
 
-		if coords.x <= max_visible_column:
+		if line <= max_visible_line:
 			bridge_tilemap.set_cell(
 				coords,
 				cell_data["source_id"],

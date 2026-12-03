@@ -98,5 +98,12 @@ func invert_gravity() -> void:
 	up_direction = -gravity_dir
 
 
+func launch(launch_velocity: Vector2) -> void:
+	if not gravity_enabled:
+		return
+
+	velocity = velocity.slide(launch_velocity.normalized()) + launch_velocity
+
+
 func is_box_button_weight() -> bool:
 	return true

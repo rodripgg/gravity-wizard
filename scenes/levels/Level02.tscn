@@ -10,6 +10,9 @@
 
 [node name="Level02" type="Node2D" unique_id=1222159737]
 script = ExtResource("1_n8577")
+level_number = 2
+level_title = "Pasarelas flotantes"
+level_hint = "Las cajas flotantes sirven de plataforma. ¡Cuidado con los pinchos!"
 
 [node name="TileMapLayer2" type="TileMapLayer" parent="." unique_id=503901824]
 scale = Vector2(6, 6)
@@ -29,30 +32,39 @@ death_bounce_vertical_force = 32.0
 [node name="CameraBounds" type="Node2D" parent="." unique_id=163406291]
 
 [node name="TopLeft" type="Marker2D" parent="CameraBounds" unique_id=343282389]
-position = Vector2(-368, 282)
+position = Vector2(-368, -209)
 
 [node name="BottomRight" type="Marker2D" parent="CameraBounds" unique_id=840790913]
-position = Vector2(1065, -209)
+position = Vector2(1065, 282)
 
 [node name="Diamond" parent="." unique_id=1980266109 instance=ExtResource("5_6qln7")]
 position = Vector2(863, 152)
+next_level_path = "res://scenes/levels/Level03.tscn"
 
 [node name="Boxs" type="Node2D" parent="." unique_id=1771203605]
 
 [node name="GravityBox" parent="Boxs" unique_id=761904488 instance=ExtResource("6_jd50x")]
-position = Vector2(83, 89)
+position = Vector2(75, 118)
 starts_floating = true
 
 [node name="GravityBox3" parent="Boxs" unique_id=1616612068 instance=ExtResource("6_jd50x")]
-position = Vector2(311, 83)
+position = Vector2(190, 108)
 starts_floating = true
 
 [node name="GravityBox4" parent="Boxs" unique_id=1380628082 instance=ExtResource("6_jd50x")]
-position = Vector2(483, 43)
+position = Vector2(305, 118)
 starts_floating = true
 
 [node name="GravityBox5" parent="Boxs" unique_id=983016526 instance=ExtResource("6_jd50x")]
-position = Vector2(596, 83)
+position = Vector2(420, 100)
+starts_floating = true
+
+[node name="GravityBox6" parent="Boxs" instance=ExtResource("6_jd50x")]
+position = Vector2(535, 112)
+starts_floating = true
+
+[node name="GravityBox7" parent="Boxs" instance=ExtResource("6_jd50x")]
+position = Vector2(650, 118)
 starts_floating = true
 
 [node name="Spikes" type="Node2D" parent="." unique_id=1319166620]

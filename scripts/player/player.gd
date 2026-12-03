@@ -30,6 +30,9 @@ var is_using_gamepad_aim: bool = false
 @export var aim_flip_threshold: float = 0.15
 @export var spell_release_delay: float = 0.15
 @export var spell_cast_particles_scene: PackedScene
+## Capas que bloquean el hechizo: world(1) + box(4) + interactive(32).
+## Los sensores (botones, diamante) y los pinchos ya no bloquean el disparo.
+@export_flags_2d_physics var spell_collision_mask: int = 1 | 4 | 32
 
 @export_category("Gravity Flip")
 @export var gravity_flip_safe_offset: float = 2.0
@@ -218,6 +221,7 @@ func cast_gravity_spell() -> void:
 
 	var query: PhysicsRayQueryParameters2D = PhysicsRayQueryParameters2D.create(from, to)
 	query.exclude = [self]
+	query.collision_mask = spell_collision_mask
 	query.collide_with_areas = true
 	query.collide_with_bodies = true
 
@@ -320,6 +324,13 @@ func handle_push_collisions() -> void:
 		if abs(normal.x) < 0.5:
 			continue
 		collider.call("push_from_player", move_input_dir)
+
+func launch(launch_velocity: Vector2) -> void:
+	if is_dead:
+		return
+	# Conserva la velocidad perpendicular y reemplaza la del eje de lanzamiento.
+	velocity = velocity.slide(launch_velocity.normalized()) + launch_velocity
+
 
 func can_press_pressure_button() -> bool:
 	return true

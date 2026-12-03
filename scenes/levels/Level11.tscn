@@ -1,0 +1,199 @@
+[gd_scene format=4]
+
+[ext_resource type="Script" uid="uid://buam1t01vpsm6" path="res://scripts/levels/level_01.gd" id="1_level"]
+[ext_resource type="TileSet" uid="uid://clm84mvai7xt3" path="res://assets/sprites/tiles/KennieTileMapBackground.tres" id="2_bgset"]
+[ext_resource type="TileSet" uid="uid://bcjmjyq4txmbn" path="res://assets/sprites/tiles/KennieTileMapPlatformer.tres" id="3_tiles"]
+[ext_resource type="PackedScene" uid="uid://c1st5f6s64oob" path="res://scenes/player/Player.tscn" id="4_player"]
+[ext_resource type="PackedScene" uid="uid://b0ru650bbum1k" path="res://scenes/objects/Spike.tscn" id="5_spike"]
+[ext_resource type="PackedScene" uid="uid://b6wfomgcyv100" path="res://scenes/objects/GravityBox.tscn" id="6_box"]
+[ext_resource type="PackedScene" uid="uid://o65ipw740s2d" path="res://scenes/objects/Diamond.tscn" id="7_diamond"]
+[ext_resource type="PackedScene" uid="uid://xvs5bw1morq2" path="res://scenes/objects/PresureButton.tscn" id="8_button"]
+[ext_resource type="Script" uid="uid://b21acq4jk6qvc" path="res://scripts/objects/brigde.gd" id="9_bridge"]
+[ext_resource type="PackedScene" path="res://scenes/objects/Lever.tscn" id="10_lever"]
+[ext_resource type="PackedScene" path="res://scenes/objects/Key.tscn" id="11_key"]
+[ext_resource type="PackedScene" path="res://scenes/objects/LockBlock.tscn" id="12_lock"]
+[ext_resource type="PackedScene" path="res://scenes/objects/Spring.tscn" id="13_spring"]
+[ext_resource type="PackedScene" path="res://scenes/objects/ManaOrb.tscn" id="14_orb"]
+
+[node name="Level11" type="Node2D"]
+script = ExtResource("1_level")
+level_number = 11
+level_title = "Pozo vertical"
+
+[node name="TileMapLayer2" type="TileMapLayer" parent="."]
+scale = Vector2(6, 6)
+tile_map_data = PackedByteArray("AAD+//7/AAAEAAAAAAD///7/AAAFAAAAAAAAAP7/AAAEAAAAAAABAP7/AAAFAAAAAAACAP7/AAAEAAAAAAADAP7/AAAFAAAAAAAEAP7/AAAEAAAAAAAFAP7/AAAFAAAAAAD+////AAAEAAAAAAD/////AAAFAAAAAAAAAP//AAAEAAAAAAABAP//AAAFAAAAAAACAP//AAAEAAAAAAADAP//AAAFAAAAAAAEAP//AAAEAAAAAAAFAP//AAAFAAAAAAD+/wAAAAAEAAAAAAD//wAAAAAFAAAAAAAAAAAAAAAEAAAAAAABAAAAAAAFAAAAAAACAAAAAAAEAAAAAAADAAAAAAAFAAAAAAAEAAAAAAAEAAAAAAAFAAAAAAAFAAAAAAD+/wEAAAAEAAAAAAD//wEAAAAFAAAAAAAAAAEAAAAEAAAAAAABAAEAAAAFAAAAAAACAAEAAAAEAAAAAAADAAEAAAAFAAAAAAAEAAEAAAAEAAAAAAAFAAEAAAAFAAAAAAD+/wIAAAAEAAEAAAD//wIAAAAFAAEAAAAAAAIAAAAEAAEAAAABAAIAAAAFAAEAAAACAAIAAAAEAAEAAAADAAIAAAAFAAEAAAAEAAIAAAAEAAEAAAAFAAIAAAAFAAEAAAD+/wMAAAAEAAIAAAD//wMAAAAFAAIAAAAAAAMAAAAEAAIAAAABAAMAAAAFAAIAAAACAAMAAAAEAAIAAAADAAMAAAAFAAIAAAAEAAMAAAAEAAIAAAAFAAMAAAAFAAIAAAD+/wQAAAAEAAIAAAD//wQAAAAFAAIAAAAAAAQAAAAEAAIAAAABAAQAAAAFAAIAAAACAAQAAAAEAAIAAAADAAQAAAAFAAIAAAAEAAQAAAAEAAIAAAAFAAQAAAAFAAIAAAD+/wUAAAAEAAIAAAD//wUAAAAFAAIAAAAAAAUAAAAEAAIAAAABAAUAAAAFAAIAAAACAAUAAAAEAAIAAAADAAUAAAAFAAIAAAAEAAUAAAAEAAIAAAAFAAUAAAAFAAIAAAD+/wYAAAAEAAIAAAD//wYAAAAFAAIAAAAAAAYAAAAEAAIAAAABAAYAAAAFAAIAAAACAAYAAAAEAAIAAAADAAYAAAAFAAIAAAAEAAYAAAAEAAIAAAAFAAYAAAAFAAIAAAD+/wcAAAAEAAIAAAD//wcAAAAFAAIAAAAAAAcAAAAEAAIAAAABAAcAAAAFAAIAAAACAAcAAAAEAAIAAAADAAcAAAAFAAIAAAAEAAcAAAAEAAIAAAAFAAcAAAAFAAIAAAA=")
+tile_set = ExtResource("2_bgset")
+
+[node name="Interactables" type="Node2D" parent="."]
+
+[node name="Diamond" parent="Interactables" instance=ExtResource("7_diamond")]
+position = Vector2(387, 207)
+next_level_path = "res://scenes/levels/Level12.tscn"
+
+[node name="TileMapLayer" type="TileMapLayer" parent="."]
+tile_map_data = PackedByteArray("AAAAAAAAAAACAAYAAAABAAAAAAACAAYAAAACAAAAAAACAAYAAAADAAAAAAACAAYAAAAEAAAAAAACAAYAAAAFAAAAAAACAAYAAAAGAAAAAAACAAYAAAAHAAAAAAACAAYAAAAIAAAAAAACAAYAAAAJAAAAAAACAAYAAAAKAAAAAAACAAYAAAALAAAAAAACAAYAAAAMAAAAAAACAAYAAAANAAAAAAACAAYAAAAOAAAAAAACAAYAAAAPAAAAAAACAAYAAAAQAAAAAAACAAYAAAARAAAAAAACAAYAAAASAAAAAAACAAYAAAATAAAAAAACAAYAAAAUAAAAAAACAAYAAAAVAAAAAAACAAYAAAAWAAAAAAACAAYAAAAXAAAAAAACAAYAAAAYAAAAAAACAAYAAAAZAAAAAAACAAYAAAAAAAEAAAACAAYAAAABAAEAAAACAAcAAAACAAEAAAACAAcAAAADAAEAAAACAAcAAAAEAAEAAAACAAcAAAAFAAEAAAACAAcAAAAGAAEAAAACAAcAAAAHAAEAAAACAAcAAAAIAAEAAAACAAcAAAAJAAEAAAACAAcAAAAKAAEAAAACAAcAAAALAAEAAAACAAcAAAAMAAEAAAACAAcAAAANAAEAAAACAAcAAAAOAAEAAAACAAcAAAAPAAEAAAACAAcAAAAQAAEAAAACAAcAAAARAAEAAAACAAcAAAASAAEAAAACAAcAAAATAAEAAAACAAcAAAAUAAEAAAACAAcAAAAVAAEAAAACAAcAAAAWAAEAAAACAAcAAAAXAAEAAAACAAcAAAAYAAEAAAACAAcAAAAZAAEAAAACAAYAAAAAAAIAAAADAAYAAAAZAAIAAAABAAYAAAAAAAMAAAADAAYAAAAZAAMAAAABAAYAAAAAAAQAAAADAAYAAAAZAAQAAAABAAYAAAAAAAUAAAADAAYAAAAZAAUAAAABAAYAAAAAAAYAAAADAAYAAAAZAAYAAAABAAYAAAAAAAcAAAADAAYAAAAZAAcAAAABAAYAAAAAAAgAAAADAAYAAAAZAAgAAAABAAYAAAAAAAkAAAADAAYAAAAZAAkAAAABAAYAAAAAAAoAAAADAAYAAAAZAAoAAAABAAYAAAAAAAsAAAADAAYAAAAZAAsAAAABAAYAAAAAAAwAAAADAAYAAAAHAAwAAAABAAIAAAAIAAwAAAACAAIAAAAJAAwAAAACAAIAAAAKAAwAAAACAAIAAAALAAwAAAACAAIAAAAMAAwAAAACAAIAAAANAAwAAAACAAIAAAAOAAwAAAACAAIAAAAPAAwAAAACAAIAAAAQAAwAAAACAAIAAAARAAwAAAACAAIAAAASAAwAAAACAAIAAAATAAwAAAACAAIAAAAUAAwAAAACAAIAAAAVAAwAAAACAAIAAAAWAAwAAAACAAIAAAAXAAwAAAACAAIAAAAYAAwAAAACAAIAAAAZAAwAAAACAAYAAAAAAA0AAAADAAYAAAAZAA0AAAABAAYAAAAAAA4AAAADAAYAAAAZAA4AAAABAAYAAAAAAA8AAAADAAYAAAAZAA8AAAABAAYAAAAAABAAAAADAAYAAAAZABAAAAABAAYAAAAAABEAAAADAAYAAAAZABEAAAABAAYAAAAAABIAAAADAAYAAAAZABIAAAABAAYAAAAAABMAAAADAAYAAAAZABMAAAABAAYAAAAAABQAAAACAAYAAAABABQAAAACAAIAAAACABQAAAACAAIAAAADABQAAAACAAIAAAAEABQAAAACAAIAAAAFABQAAAACAAIAAAAGABQAAAACAAIAAAAHABQAAAACAAIAAAAIABQAAAACAAIAAAAJABQAAAACAAIAAAAKABQAAAACAAIAAAALABQAAAACAAIAAAAMABQAAAACAAIAAAANABQAAAACAAIAAAAOABQAAAACAAIAAAAPABQAAAACAAIAAAAQABQAAAACAAIAAAARABQAAAACAAIAAAASABQAAAADAAIAAAAZABQAAAABAAYAAAAAABUAAAADAAYAAAAZABUAAAABAAYAAAAAABYAAAADAAYAAAAZABYAAAABAAYAAAAAABcAAAADAAYAAAAZABcAAAABAAYAAAAAABgAAAADAAYAAAAZABgAAAABAAYAAAAAABkAAAADAAYAAAAZABkAAAABAAYAAAAAABoAAAADAAYAAAAZABoAAAABAAYAAAAAABsAAAADAAYAAAAMABsAAAAIAAYAAAAZABsAAAABAAYAAAAAABwAAAADAAYAAAAHABwAAAABAAIAAAAIABwAAAACAAIAAAAJABwAAAACAAIAAAAKABwAAAACAAIAAAALABwAAAACAAIAAAAMABwAAAACAAIAAAANABwAAAACAAIAAAAOABwAAAACAAIAAAAPABwAAAACAAIAAAAQABwAAAACAAIAAAARABwAAAACAAIAAAASABwAAAACAAIAAAATABwAAAACAAIAAAAUABwAAAACAAIAAAAVABwAAAACAAIAAAAWABwAAAACAAIAAAAXABwAAAACAAIAAAAYABwAAAACAAIAAAAZABwAAAACAAYAAAAAAB0AAAADAAYAAAAZAB0AAAABAAYAAAAAAB4AAAADAAYAAAAZAB4AAAABAAYAAAAAAB8AAAADAAYAAAAZAB8AAAABAAYAAAAAACAAAAADAAYAAAAZACAAAAABAAYAAAAAACEAAAADAAYAAAAZACEAAAABAAYAAAAAACIAAAADAAYAAAAZACIAAAABAAYAAAAAACMAAAADAAYAAAAMACMAAAAEAAYAAAAZACMAAAABAAYAAAAAACQAAAACAAYAAAABACQAAAACAAIAAAACACQAAAACAAIAAAADACQAAAACAAIAAAAEACQAAAACAAIAAAAFACQAAAACAAIAAAAGACQAAAACAAIAAAAHACQAAAACAAIAAAAIACQAAAACAAIAAAAJACQAAAACAAIAAAAKACQAAAACAAIAAAALACQAAAACAAIAAAAMACQAAAACAAIAAAANACQAAAACAAIAAAAOACQAAAACAAIAAAAPACQAAAACAAIAAAAQACQAAAACAAIAAAARACQAAAACAAIAAAASACQAAAADAAIAAAAZACQAAAABAAYAAAAAACUAAAADAAYAAAAZACUAAAABAAYAAAAAACYAAAADAAYAAAAZACYAAAABAAYAAAAAACcAAAADAAYAAAAZACcAAAABAAYAAAAAACgAAAADAAYAAAAZACgAAAABAAYAAAAAACkAAAADAAYAAAAZACkAAAABAAYAAAAAACoAAAADAAYAAAAZACoAAAABAAYAAAAAACsAAAADAAYAAAAHACsAAAAHAAYAAAAWACsAAAAHAAYAAAAZACsAAAABAAYAAAAAACwAAAACAAYAAAABACwAAAACAAMAAAACACwAAAACAAMAAAADACwAAAACAAMAAAAEACwAAAACAAMAAAAFACwAAAACAAMAAAAGACwAAAACAAMAAAAHACwAAAACAAMAAAAIACwAAAACAAMAAAAJACwAAAACAAMAAAAKACwAAAACAAMAAAALACwAAAACAAMAAAAMACwAAAACAAMAAAANACwAAAACAAMAAAAOACwAAAACAAMAAAAPACwAAAACAAMAAAAQACwAAAACAAMAAAARACwAAAACAAMAAAASACwAAAACAAMAAAATACwAAAACAAMAAAAUACwAAAACAAMAAAAVACwAAAACAAMAAAAWACwAAAACAAMAAAAXACwAAAACAAMAAAAYACwAAAACAAMAAAAZACwAAAACAAYAAAAAAC0AAAACAAYAAAABAC0AAAACAAYAAAACAC0AAAACAAYAAAADAC0AAAACAAYAAAAEAC0AAAACAAYAAAAFAC0AAAACAAYAAAAGAC0AAAACAAYAAAAHAC0AAAACAAYAAAAIAC0AAAACAAYAAAAJAC0AAAACAAYAAAAKAC0AAAACAAYAAAALAC0AAAACAAYAAAAMAC0AAAACAAYAAAANAC0AAAACAAYAAAAOAC0AAAACAAYAAAAPAC0AAAACAAYAAAAQAC0AAAACAAYAAAARAC0AAAACAAYAAAASAC0AAAACAAYAAAATAC0AAAACAAYAAAAUAC0AAAACAAYAAAAVAC0AAAACAAYAAAAWAC0AAAACAAYAAAAXAC0AAAACAAYAAAAYAC0AAAACAAYAAAAZAC0AAAACAAYAAAA=")
+tile_set = ExtResource("3_tiles")
+
+[node name="PlayerSpawn" type="Marker2D" parent="."]
+position = Vector2(63, 766)
+
+[node name="Objects" type="Node2D" parent="."]
+
+[node name="Hazards" type="Node2D" parent="."]
+
+[node name="Spike" parent="Hazards" instance=ExtResource("5_spike")]
+position = Vector2(153, 207)
+
+[node name="Spike2" parent="Hazards" instance=ExtResource("5_spike")]
+position = Vector2(171, 207)
+
+[node name="Spike3" parent="Hazards" instance=ExtResource("5_spike")]
+position = Vector2(189, 207)
+
+[node name="Spike4" parent="Hazards" instance=ExtResource("5_spike")]
+position = Vector2(207, 207)
+
+[node name="Spike5" parent="Hazards" instance=ExtResource("5_spike")]
+position = Vector2(225, 207)
+
+[node name="Spike6" parent="Hazards" instance=ExtResource("5_spike")]
+position = Vector2(243, 243)
+rotation = 3.1415927
+
+[node name="Spike7" parent="Hazards" instance=ExtResource("5_spike")]
+position = Vector2(261, 243)
+rotation = 3.1415927
+
+[node name="Spike8" parent="Hazards" instance=ExtResource("5_spike")]
+position = Vector2(279, 243)
+rotation = 3.1415927
+
+[node name="Spike9" parent="Hazards" instance=ExtResource("5_spike")]
+position = Vector2(63, 351)
+
+[node name="Spike10" parent="Hazards" instance=ExtResource("5_spike")]
+position = Vector2(81, 351)
+
+[node name="Spike11" parent="Hazards" instance=ExtResource("5_spike")]
+position = Vector2(99, 351)
+
+[node name="Spike12" parent="Hazards" instance=ExtResource("5_spike")]
+position = Vector2(117, 351)
+
+[node name="Spike13" parent="Hazards" instance=ExtResource("5_spike")]
+position = Vector2(135, 351)
+
+[node name="Spike14" parent="Hazards" instance=ExtResource("5_spike")]
+position = Vector2(153, 351)
+
+[node name="Spike15" parent="Hazards" instance=ExtResource("5_spike")]
+position = Vector2(171, 387)
+rotation = 3.1415927
+
+[node name="Spike16" parent="Hazards" instance=ExtResource("5_spike")]
+position = Vector2(189, 387)
+rotation = 3.1415927
+
+[node name="Spike17" parent="Hazards" instance=ExtResource("5_spike")]
+position = Vector2(207, 387)
+rotation = 3.1415927
+
+[node name="Spike18" parent="Hazards" instance=ExtResource("5_spike")]
+position = Vector2(27, 423)
+rotation = 1.5707963
+
+[node name="Spike19" parent="Hazards" instance=ExtResource("5_spike")]
+position = Vector2(27, 441)
+rotation = 1.5707963
+
+[node name="Spike20" parent="Hazards" instance=ExtResource("5_spike")]
+position = Vector2(27, 459)
+rotation = 1.5707963
+
+[node name="Spike21" parent="Hazards" instance=ExtResource("5_spike")]
+position = Vector2(315, 495)
+
+[node name="Spike22" parent="Hazards" instance=ExtResource("5_spike")]
+position = Vector2(333, 495)
+
+[node name="Spike23" parent="Hazards" instance=ExtResource("5_spike")]
+position = Vector2(351, 495)
+
+[node name="Spike24" parent="Hazards" instance=ExtResource("5_spike")]
+position = Vector2(369, 495)
+
+[node name="Spike25" parent="Hazards" instance=ExtResource("5_spike")]
+position = Vector2(387, 495)
+
+[node name="Spike26" parent="Hazards" instance=ExtResource("5_spike")]
+position = Vector2(405, 495)
+
+[node name="Spike27" parent="Hazards" instance=ExtResource("5_spike")]
+position = Vector2(243, 531)
+rotation = 3.1415927
+
+[node name="Spike28" parent="Hazards" instance=ExtResource("5_spike")]
+position = Vector2(261, 531)
+rotation = 3.1415927
+
+[node name="Spike29" parent="Hazards" instance=ExtResource("5_spike")]
+position = Vector2(279, 531)
+rotation = 3.1415927
+
+[node name="Spike30" parent="Hazards" instance=ExtResource("5_spike")]
+position = Vector2(441, 567)
+rotation = -1.5707963
+
+[node name="Spike31" parent="Hazards" instance=ExtResource("5_spike")]
+position = Vector2(441, 585)
+rotation = -1.5707963
+
+[node name="Spike32" parent="Hazards" instance=ExtResource("5_spike")]
+position = Vector2(441, 603)
+rotation = -1.5707963
+
+[node name="Spike33" parent="Hazards" instance=ExtResource("5_spike")]
+position = Vector2(63, 639)
+
+[node name="Spike34" parent="Hazards" instance=ExtResource("5_spike")]
+position = Vector2(81, 639)
+
+[node name="Spike35" parent="Hazards" instance=ExtResource("5_spike")]
+position = Vector2(99, 639)
+
+[node name="Spike36" parent="Hazards" instance=ExtResource("5_spike")]
+position = Vector2(117, 639)
+
+[node name="Spike37" parent="Hazards" instance=ExtResource("5_spike")]
+position = Vector2(135, 639)
+
+[node name="Spike38" parent="Hazards" instance=ExtResource("5_spike")]
+position = Vector2(153, 639)
+
+[node name="Spike39" parent="Hazards" instance=ExtResource("5_spike")]
+position = Vector2(171, 675)
+rotation = 3.1415927
+
+[node name="Spike40" parent="Hazards" instance=ExtResource("5_spike")]
+position = Vector2(189, 675)
+rotation = 3.1415927
+
+[node name="Spike41" parent="Hazards" instance=ExtResource("5_spike")]
+position = Vector2(207, 675)
+rotation = 3.1415927
+
+[node name="Player" parent="." instance=ExtResource("4_player")]
+position = Vector2(63, 766)
+death_restart_delay = 2.0
+death_bounce_horizontal_force = 16.0
+death_bounce_vertical_force = 32.0
+current_mana = 50.0
+
+[node name="CameraBounds" type="Node2D" parent="."]
+
+[node name="TopLeft" type="Marker2D" parent="CameraBounds"]
+position = Vector2(0, 0)
+
+[node name="BottomRight" type="Marker2D" parent="CameraBounds"]
+position = Vector2(468, 828)

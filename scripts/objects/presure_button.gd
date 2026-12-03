@@ -1,6 +1,8 @@
 extends Area2D
 
 @export var target_bridge: NodePath
+## Objetivos adicionales (puentes, compuertas...) que reciben set_active().
+@export var extra_targets: Array[NodePath] = []
 @export var pressed_offset_y: float = 3.0
 @export var press_animation_time: float = 0.08
 
@@ -93,13 +95,25 @@ func animate_button() -> void:
 
 
 func notify_target_bridge() -> void:
-	var bridge: Node = get_node_or_null(target_bridge)
+	var targets: Array[NodePath] = []
 
-	if bridge == null:
-		push_warning("PressureButton no tiene target_bridge asignado o la ruta es inválida.")
+	if not target_bridge.is_empty():
+		targets.append(target_bridge)
+
+	targets.append_array(extra_targets)
+
+	if targets.is_empty():
+		push_warning("PressureButton no tiene objetivos asignados.")
 		return
 
-	if bridge.has_method("set_active"):
-		bridge.call("set_active", is_pressed)
-	else:
-		push_warning("El target_bridge no tiene el método set_active().")
+	for path: NodePath in targets:
+		var target: Node = get_node_or_null(path)
+
+		if target == null:
+			push_warning("PressureButton: ruta inválida " + str(path))
+			continue
+
+		if target.has_method("set_active"):
+			target.call("set_active", is_pressed)
+		else:
+			push_warning("El objetivo no tiene el método set_active().")
