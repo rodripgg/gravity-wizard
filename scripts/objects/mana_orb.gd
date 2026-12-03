@@ -31,6 +31,7 @@ func _on_body_entered(body: Node) -> void:
 		return
 
 	collected = true
+	Game.play_sfx("mana", 0.0)
 	body.call("set_mana", float(body.get("current_mana")) + mana_amount)
 
 	var tween: Tween = create_tween()

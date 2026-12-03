@@ -27,6 +27,7 @@ func _on_body_entered(body: Node) -> void:
 
 	var direction: Vector2 = Vector2.UP.rotated(global_rotation)
 	body.call("launch", direction * launch_speed)
+	Game.play_sfx("spring")
 	play_bounce_effect()
 
 

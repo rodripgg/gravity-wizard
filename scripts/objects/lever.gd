@@ -28,6 +28,7 @@ func apply_gravity_spell() -> void:
 
 	used = true
 	is_on = not is_on
+	Game.play_sfx("lever")
 	update_sprite()
 	play_toggle_effect()
 	notify_targets()

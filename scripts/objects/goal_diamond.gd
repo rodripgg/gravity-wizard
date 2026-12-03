@@ -27,6 +27,8 @@ func _on_body_entered(body: Node) -> void:
 func complete_level() -> void:
 	collected = true
 	collision_shape.set_deferred("disabled", true)
+	Game.play_sfx("collect", 0.0)
+	Game.complete_level(int(get_tree().current_scene.get("level_number")))
 
 	play_collect_effect()
 

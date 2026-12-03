@@ -3,9 +3,11 @@ extends Node2D
 ## - Ajusta los límites de la cámara usando CameraBounds/TopLeft y BottomRight.
 ## - Mata al jugador si sale de los límites del nivel (caída al vacío).
 ## - Muestra el nombre del nivel al empezar.
-## - R reinicia el nivel, Esc vuelve al menú principal.
+## - Añade el menú de pausa (Esc) y los controles táctiles, y pone la música.
+## - R reinicia el nivel.
 
-const MAIN_MENU_PATH: String = "res://scenes/ui/MainMenu.tscn"
+const PAUSE_MENU_SCENE: PackedScene = preload("res://scenes/ui/PauseMenu.tscn")
+const TOUCH_CONTROLS_SCENE: PackedScene = preload("res://scenes/ui/TouchControls.tscn")
 
 @export var level_number: int = 0
 @export var level_title: String = ""
@@ -26,15 +28,14 @@ var bounds: Rect2
 func _ready() -> void:
 	apply_camera_limits()
 	show_level_title()
+	add_child(TOUCH_CONTROLS_SCENE.instantiate())
+	add_child(PAUSE_MENU_SCENE.instantiate())
+	Game.play_music("level")
 
 
 func _process(_delta: float) -> void:
 	if Input.is_action_just_pressed("restart"):
 		get_tree().reload_current_scene()
-		return
-
-	if Input.is_action_just_pressed("ui_cancel"):
-		get_tree().change_scene_to_file(MAIN_MENU_PATH)
 		return
 
 
@@ -99,14 +100,22 @@ func show_level_title() -> void:
 		return
 
 	var hint: Label = Label.new()
-	hint.text = level_hint
+	hint.text = touch_hint(level_hint) if Game.touch_mode else level_hint
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	hint.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	hint.offset_top = -90
-	hint.offset_bottom = -30
-	hint.offset_left = 40
-	hint.offset_right = -40
+	if Game.touch_mode:
+		# Arriba, para no tapar los botones táctiles.
+		hint.set_anchors_preset(Control.PRESET_TOP_WIDE)
+		hint.offset_top = 70
+		hint.offset_bottom = 130
+		hint.offset_left = 140
+		hint.offset_right = -140
+	else:
+		hint.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+		hint.offset_top = -90
+		hint.offset_bottom = -30
+		hint.offset_left = 40
+		hint.offset_right = -40
 	hint.add_theme_font_size_override("font_size", 22)
 	hint.add_theme_color_override("font_outline_color", Color(0.15, 0.05, 0.25))
 	hint.add_theme_constant_override("outline_size", 8)
@@ -117,3 +126,7 @@ func show_level_title() -> void:
 	hint_tween.tween_interval(6.0)
 	hint_tween.tween_property(hint, "modulate:a", 0.0, 1.0)
 	hint_tween.tween_callback(layer.queue_free)
+
+
+func touch_hint(text: String) -> String:
+	return text.replace("Clic izquierdo", "Toca la pantalla").replace("clic izquierdo", "toca la pantalla").replace("Clic derecho", "Botón de invertir")

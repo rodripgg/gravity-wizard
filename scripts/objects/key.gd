@@ -32,7 +32,9 @@ func _on_body_entered(body: Node) -> void:
 		return
 
 	collected = true
+	Game.play_sfx("key", 0.0)
 	get_tree().call_group("lock_blocks", "unlock", lock_id)
+	get_tree().create_timer(0.25).timeout.connect(Game.play_sfx.bind("unlock", 0.0))
 
 	var tween: Tween = create_tween()
 	tween.set_parallel(true)

@@ -65,6 +65,10 @@ var aim_dir: Vector2 = Vector2.RIGHT
 
 var move_input_dir: float = 0.0
 
+# Apuntado táctil: TouchControls llama a touch_cast_at() con la posición tocada.
+var touch_aim_world: Vector2 = Vector2.ZERO
+var touch_aim_timer: float = 0.0
+
 func _ready() -> void:
 	aim_reticle.top_level = true
 	if hide_system_cursor:
@@ -108,6 +112,7 @@ func handle_movement(delta: float) -> void:
 	up_direction = -gravity_dir
 	if is_on_floor() and Input.is_action_just_pressed("jump"):
 		velocity = -gravity_dir * jump_velocity * 1.2 + Vector2(velocity.x, 0.0)
+		Game.play_sfx("jump")
 
 func handle_aiming() -> void:
 	var gamepad_vector: Vector2 = Input.get_vector(
@@ -118,7 +123,10 @@ func handle_aiming() -> void:
 	)
 
 	is_using_gamepad_aim = gamepad_vector.length() > gamepad_aim_deadzone
-	if is_using_gamepad_aim:
+	if touch_aim_timer > 0.0:
+		touch_aim_timer -= get_physics_process_delta_time()
+		aim_dir = (touch_aim_world - spell_origin.global_position).normalized()
+	elif is_using_gamepad_aim:
 		aim_dir = gamepad_vector.normalized()
 	else:
 		aim_dir = (get_global_mouse_position() - spell_origin.global_position).normalized()
@@ -131,9 +139,14 @@ func handle_aiming() -> void:
 func update_aim_reticle() -> void:
 	if aim_reticle == null:
 		return
-	if is_using_gamepad_aim:
+	if Game.touch_mode:
+		aim_reticle.visible = touch_aim_timer > 0.0
+		aim_reticle.global_position = touch_aim_world
+	elif is_using_gamepad_aim:
+		aim_reticle.visible = true
 		aim_reticle.global_position = spell_origin.global_position + aim_dir * gamepad_reticle_distance
 	else:
+		aim_reticle.visible = true
 		aim_reticle.global_position = get_global_mouse_position()
 	aim_reticle.rotation = aim_dir.angle()
 
@@ -187,7 +200,9 @@ func get_aim_direction() -> Vector2:
 	return aim_dir
 
 func handle_spell() -> void:
-	if Input.is_action_just_pressed("shoot"):
+	# En modo táctil los toques generan clics de ratón emulados: se ignoran
+	# y el disparo llega por touch_cast_at().
+	if Input.is_action_just_pressed("shoot") and not Game.touch_mode:
 		cast_gravity_spell()
 	if Input.is_action_just_pressed("flip_self_gravity"):
 		cast_self_gravity_spell()
@@ -201,9 +216,11 @@ func cast_gravity_spell() -> void:
 		return
 
 	if not consume_mana(spell_mana_cost):
+		Game.play_sfx("no_mana", 0.0)
 		return
 
 	can_cast_spell = false
+	Game.play_sfx("cast")
 	play_cast_animation()
 
 	await get_tree().create_timer(spell_release_delay).timeout
@@ -275,6 +292,7 @@ func die(source_position: Vector2 = Vector2.ZERO) -> void:
 	if is_dead:
 		return
 	is_dead = true
+	Game.play_sfx("death", 0.0)
 	can_cast_spell = false
 	is_casting_spell = false
 	var away_sign: float = sign(global_position.x - source_position.x)
@@ -324,6 +342,16 @@ func handle_push_collisions() -> void:
 		if abs(normal.x) < 0.5:
 			continue
 		collider.call("push_from_player", move_input_dir)
+
+## Dispara el hechizo hacia una posición del mundo (controles táctiles).
+func touch_cast_at(world_position: Vector2) -> void:
+	if is_dead:
+		return
+	touch_aim_world = world_position
+	touch_aim_timer = spell_release_delay + 0.15
+	aim_dir = (world_position - spell_origin.global_position).normalized()
+	cast_gravity_spell()
+
 
 func launch(launch_velocity: Vector2) -> void:
 	if is_dead:
@@ -382,7 +410,9 @@ func cast_self_gravity_spell() -> void:
 	if is_dead:
 		return
 	if not consume_mana(self_gravity_mana_cost):
+		Game.play_sfx("no_mana", 0.0)
 		return
+	Game.play_sfx("flip")
 	invert_gravity()
 	spawn_spell_cast_particles(global_position, -gravity_dir)
 

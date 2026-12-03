@@ -40,6 +40,7 @@ func set_active(signal_value: bool) -> void:
 		return
 
 	is_active = value
+	Game.play_sfx("mechanism")
 
 	if bridge_tween != null:
 		bridge_tween.kill()

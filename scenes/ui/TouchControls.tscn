@@ -1,0 +1,34 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/touch_controls.gd" id="1_touch"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/touch_left.png" id="2_left"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/touch_right.png" id="3_right"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/touch_jump.png" id="4_jump"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/touch_flip.png" id="5_flip"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/touch_pause.png" id="6_pause"]
+
+[node name="TouchControls" type="CanvasLayer"]
+layer = 70
+script = ExtResource("1_touch")
+
+[node name="Left" type="TouchScreenButton" parent="."]
+texture_normal = ExtResource("2_left")
+passby_press = true
+action = "move_left"
+
+[node name="Right" type="TouchScreenButton" parent="."]
+texture_normal = ExtResource("3_right")
+passby_press = true
+action = "move_right"
+
+[node name="Jump" type="TouchScreenButton" parent="."]
+texture_normal = ExtResource("4_jump")
+action = "jump"
+
+[node name="Flip" type="TouchScreenButton" parent="."]
+texture_normal = ExtResource("5_flip")
+action = "flip_self_gravity"
+
+[node name="Pause" type="TouchScreenButton" parent="."]
+texture_normal = ExtResource("6_pause")
+action = "pause"

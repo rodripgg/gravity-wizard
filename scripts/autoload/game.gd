@@ -1,0 +1,196 @@
+extends Node
+## Autoload "Game": música, efectos de sonido, ajustes y progreso guardado.
+## Se mantiene entre escenas, así que la música no se corta al cambiar de nivel.
+
+const SETTINGS_PATH: String = "user://settings.cfg"
+const SAVE_PATH: String = "user://save.cfg"
+const LEVEL_PATH_FORMAT: String = "res://scenes/levels/Level%02d.tscn"
+const MAIN_MENU_PATH: String = "res://scenes/ui/MainMenu.tscn"
+
+const MUSIC: Dictionary = {
+	"menu": preload("res://assets/audio/music/menu_theme.wav"),
+	"level": preload("res://assets/audio/music/level_theme.wav"),
+}
+
+const SFX: Dictionary = {
+	"jump": preload("res://assets/audio/sfx/jump.wav"),
+	"cast": preload("res://assets/audio/sfx/cast.wav"),
+	"flip": preload("res://assets/audio/sfx/flip.wav"),
+	"death": preload("res://assets/audio/sfx/death.wav"),
+	"collect": preload("res://assets/audio/sfx/collect.wav"),
+	"button": preload("res://assets/audio/sfx/button.wav"),
+	"lever": preload("res://assets/audio/sfx/lever.wav"),
+	"key": preload("res://assets/audio/sfx/key.wav"),
+	"unlock": preload("res://assets/audio/sfx/unlock.wav"),
+	"spring": preload("res://assets/audio/sfx/spring.wav"),
+	"mana": preload("res://assets/audio/sfx/mana.wav"),
+	"mechanism": preload("res://assets/audio/sfx/mechanism.wav"),
+	"no_mana": preload("res://assets/audio/sfx/no_mana.wav"),
+	"ui": preload("res://assets/audio/sfx/ui.wav"),
+}
+
+const SFX_VOICES: int = 8
+
+var music_volume: float = 0.7
+var sfx_volume: float = 0.8
+var unlocked_level: int = 1
+## true cuando el jugador está usando la pantalla táctil (lo activa TouchControls).
+var touch_mode: bool = false
+
+var music_player: AudioStreamPlayer
+var sfx_players: Array[AudioStreamPlayer] = []
+var next_voice: int = 0
+var current_music: String = ""
+var level_count_cache: int = -1
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	touch_mode = DisplayServer.is_touchscreen_available()
+
+	music_player = AudioStreamPlayer.new()
+	music_player.bus = &"Music"
+	add_child(music_player)
+
+	for i in SFX_VOICES:
+		var p: AudioStreamPlayer = AudioStreamPlayer.new()
+		p.bus = &"SFX"
+		add_child(p)
+		sfx_players.append(p)
+
+	load_settings()
+	load_progress()
+	apply_volumes()
+
+
+# ------------------------------------------------------------------ audio
+func play_music(track: String) -> void:
+	if current_music == track and music_player.playing:
+		return
+
+	current_music = track
+	music_player.stream = MUSIC.get(track)
+	music_player.play()
+
+
+func stop_music() -> void:
+	current_music = ""
+	music_player.stop()
+
+
+func play_sfx(sfx_name: String, pitch_variation: float = 0.05) -> void:
+	var stream: AudioStream = SFX.get(sfx_name)
+
+	if stream == null:
+		push_warning("SFX desconocido: " + sfx_name)
+		return
+
+	var p: AudioStreamPlayer = sfx_players[next_voice]
+	next_voice = (next_voice + 1) % SFX_VOICES
+	p.stream = stream
+	p.pitch_scale = 1.0 + randf_range(-pitch_variation, pitch_variation)
+	p.play()
+
+
+func set_music_volume(value: float) -> void:
+	music_volume = clamp(value, 0.0, 1.0)
+	apply_volumes()
+	save_settings()
+
+
+func set_sfx_volume(value: float) -> void:
+	sfx_volume = clamp(value, 0.0, 1.0)
+	apply_volumes()
+	save_settings()
+
+
+func apply_volumes() -> void:
+	set_bus_volume(&"Music", music_volume)
+	set_bus_volume(&"SFX", sfx_volume)
+
+
+func set_bus_volume(bus_name: StringName, value: float) -> void:
+	var index: int = AudioServer.get_bus_index(bus_name)
+
+	if index < 0:
+		return
+
+	AudioServer.set_bus_mute(index, value <= 0.001)
+	AudioServer.set_bus_volume_db(index, linear_to_db(max(value, 0.001)))
+
+
+# ------------------------------------------------------------------ niveles y progreso
+func level_count() -> int:
+	if level_count_cache < 0:
+		level_count_cache = 0
+		while ResourceLoader.exists(LEVEL_PATH_FORMAT % (level_count_cache + 1)):
+			level_count_cache += 1
+
+	return level_count_cache
+
+
+func level_path(number: int) -> String:
+	return LEVEL_PATH_FORMAT % number
+
+
+func goto_level(number: int) -> void:
+	get_tree().paused = false
+	get_tree().change_scene_to_file(level_path(number))
+
+
+func goto_main_menu() -> void:
+	get_tree().paused = false
+	get_tree().change_scene_to_file(MAIN_MENU_PATH)
+
+
+func complete_level(number: int) -> void:
+	if number <= 0:
+		return
+
+	if number + 1 > unlocked_level:
+		unlocked_level = min(number + 1, level_count())
+		save_progress()
+
+
+func reset_progress() -> void:
+	unlocked_level = 1
+	save_progress()
+
+
+# ------------------------------------------------------------------ guardado
+func load_settings() -> void:
+	var cfg: ConfigFile = ConfigFile.new()
+
+	if cfg.load(SETTINGS_PATH) != OK:
+		return
+
+	music_volume = float(cfg.get_value("audio", "music", music_volume))
+	sfx_volume = float(cfg.get_value("audio", "sfx", sfx_volume))
+
+
+func save_settings() -> void:
+	var cfg: ConfigFile = ConfigFile.new()
+	cfg.set_value("audio", "music", music_volume)
+	cfg.set_value("audio", "sfx", sfx_volume)
+	cfg.save(SETTINGS_PATH)
+
+
+func load_progress() -> void:
+	var cfg: ConfigFile = ConfigFile.new()
+
+	if cfg.load(SAVE_PATH) != OK:
+		return
+
+	unlocked_level = int(cfg.get_value("progress", "unlocked_level", 1))
+
+
+func save_progress() -> void:
+	var cfg: ConfigFile = ConfigFile.new()
+	cfg.set_value("progress", "unlocked_level", unlocked_level)
+	cfg.save(SAVE_PATH)
+
+
+func _input(event: InputEvent) -> void:
+	# Cualquier toque activa el modo táctil (también en el menú).
+	if event is InputEventScreenTouch and not touch_mode:
+		touch_mode = true

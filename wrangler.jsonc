@@ -1,6 +1,9 @@
 {
-  // Despliegue del juego en Cloudflare Workers (solo archivos estáticos).
-  // 1) GODOT=/ruta/a/godot tools/build_web.sh   2) npx wrangler deploy
+  // Worker de solo archivos estáticos con el juego exportado.
+  // Con Workers Builds (Cloudflare conectado a GitHub):
+  //   Build command:  npm run build
+  //   Deploy command: npx wrangler deploy
+  // El "name" debe coincidir con el nombre del Worker en Cloudflare.
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "gravity-wizard",
   "compatibility_date": "2025-09-01",

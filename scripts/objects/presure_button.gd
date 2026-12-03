@@ -72,6 +72,9 @@ func update_button_state() -> void:
 
 	is_pressed = new_pressed_state
 
+	if is_pressed:
+		Game.play_sfx("button")
+
 	animate_button()
 	notify_target_bridge()
 

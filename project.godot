@@ -13,11 +13,26 @@ config_version=5
 config/name="Gravity Wizard"
 run/main_scene="res://scenes/ui/MainMenu.tscn"
 config/features=PackedStringArray("4.6", "GL Compatibility")
-config/icon="res://icon.svg"
+config/icon="res://assets/sprites/ui/icon.png"
+boot_splash/bg_color=Color(0.11, 0.07, 0.2, 1)
+boot_splash/image="res://assets/sprites/ui/splash.png"
+boot_splash/fullsize=false
+boot_splash/use_filter=false
+
+[autoload]
+
+Game="*res://scripts/autoload/game.gd"
 
 [display]
 
+window/size/viewport_width=1152
+window/size/viewport_height=648
+window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
+
+[gui]
+
+theme/custom="res://assets/ui/theme.tres"
 
 [input]
 
@@ -77,6 +92,13 @@ restart={
 , Object(InputEventJoypadButton,"resource_local_to_scene":false,"resource_name":"","device":-1,"button_index":4,"pressure":0.0,"pressed":true,"script":null)
 ]
 }
+pause={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":-1,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":0,"physical_keycode":4194305,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
+, Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":-1,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":0,"physical_keycode":80,"key_label":0,"unicode":112,"location":0,"echo":false,"script":null)
+, Object(InputEventJoypadButton,"resource_local_to_scene":false,"resource_name":"","device":-1,"button_index":6,"pressure":0.0,"pressed":true,"script":null)
+]
+}
 
 [layer_names]
 
@@ -86,10 +108,6 @@ restart={
 2d_physics/layer_4="sensor"
 2d_physics/layer_5="hazard"
 2d_physics/layer_6="interactive"
-
-[physics]
-
-3d/physics_engine="Jolt Physics"
 
 [rendering]
 

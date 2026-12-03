@@ -12,8 +12,15 @@ invertir la gravedad: la suya propia y la de las cajas que tiene alrededor.
 | Hechizo de gravedad (sobre cajas y palancas) | Clic izquierdo | Gatillo derecho |
 | Invertir tu propia gravedad | Clic derecho | Gatillo izquierdo |
 | Apuntar | Ratón | Stick derecho |
-| Reiniciar nivel | R | Select / Back |
-| Volver al menú | Esc | — |
+| Reiniciar nivel | R | LB |
+| Pausa | Esc / P | Start |
+
+**Táctil** (se activa solo al tocar la pantalla): flechas para moverse, botones de
+salto e inversión, y **tocar cualquier punto** lanza el hechizo hacia allí.
+
+El juego tiene pantalla de inicio (continuar, selector de niveles, opciones de
+volumen, controles), menú de pausa, música, efectos de sonido y guarda el progreso
+(`user://save.cfg`).
 
 El maná **no se regenera**: el hechizo cuesta 15 y la inversión propia 25. Si te
 quedas sin maná, reinicia con R.
@@ -65,32 +72,40 @@ Si el jugador sale de los límites de la cámara (`CameraBounds`), muere.
   ```
   Ojo: regenerar sobrescribe la escena. Si editas un nivel desde Godot, no lo
   vuelvas a generar.
+- `tools/make_audio.py`: genera por síntesis los efectos (`assets/audio/sfx`) y las
+  dos músicas en bucle (`assets/audio/music`). Requiere `numpy`.
 - `tests/bot_runner.gd` + `tests/solutions.gd`: un bot simula las entradas del jugador
   y comprueba que cada nivel se puede completar.
   ```bash
   GODOT=/ruta/a/godot tests/run.sh all
   ```
 
-## Publicar en la web (Cloudflare Workers)
+## Publicar en la web (Cloudflare Workers + GitHub)
 
-El preset de exportación **Web** ya está en `export_presets.cfg`. No usa hilos, así
-que no hacen falta cabeceras COOP/COEP.
+`npm run build` (`tools/build-web.mjs`) descarga Godot 4.6 y las plantillas Web, y
+exporta el juego a `build/web`. Como Workers no acepta archivos de más de 25 MiB,
+`index.wasm` (~38 MB) se sube comprimido (`index.wasm.gz`, ~9 MB) y un script
+inyectado en el HTML lo descomprime en el navegador. Sin hilos: no hacen falta
+cabeceras COOP/COEP.
 
-Cloudflare Workers no acepta archivos de más de 25 MiB, y `index.wasm` pesa unos
-38 MB. Por eso `tools/build_web.sh` lo sube comprimido (`index.wasm.gz`, unos 9 MB)
-y un pequeño script inyectado en el HTML lo descomprime en el navegador.
+**Despliegue automático desde GitHub (Workers Builds)**
+1. Cloudflare → *Workers & Pages* → *Create* → *Import a repository* y elige este repo.
+2. Nombre del Worker: `gravity-wizard` (debe coincidir con `wrangler.jsonc`).
+3. Build command: `npm run build` · Deploy command: `npx wrangler deploy`.
+4. Rama de producción: la que quieras publicar (p. ej. `main`). Cada push la despliega.
 
-**Despliegue manual**
+**Manual**
 ```bash
-python3 tools/fetch_web_templates.py                 # plantillas Web (o instálalas desde el editor)
-GODOT=/ruta/a/godot tools/build_web.sh               # genera build/web
-npx wrangler login                                   # solo la primera vez
-npx wrangler deploy                                  # publica en https://gravity-wizard.<tu-subdominio>.workers.dev
+npm install
+npm run build        # en macOS/Windows: GODOT=/ruta/a/godot npm run build
+npx wrangler deploy
 ```
 
-**Despliegue automático**: `.github/workflows/deploy-web.yml` exporta y despliega
-en cada push a `main`. Solo tienes que añadir en GitHub (Settings → Secrets and
-variables → Actions) los secretos `CLOUDFLARE_API_TOKEN` (token con la plantilla
-"Edit Cloudflare Workers") y `CLOUDFLARE_ACCOUNT_ID`.
+**Reducir más el tamaño**: el 90 % es el motor (`index.wasm`). Compilando una
+plantilla Web propia sin 3D ni módulos que no se usan (`scons platform=web
+target=template_release threads=no disable_3d=yes optimize=size
+module_text_server_adv_enabled=no module_text_server_fb_enabled=yes ...`) el wasm
+baja aproximadamente a la mitad. Requiere Emscripten y configurarla como
+*custom template* en el preset Web.
 
 Gráficos: Kenney (Pixel Platformer).
