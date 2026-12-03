@@ -13,8 +13,13 @@ const MARGIN: float = 24.0
 @onready var buttons: Array[TouchScreenButton] = [left_button, right_button, jump_button, flip_button, pause_button]
 
 
+const LABEL_SPACE: float = 26.0
+
+
 func _ready() -> void:
 	visible = Game.touch_mode
+	add_caption(jump_button, "Saltar")
+	add_caption(flip_button, "Invertir gravedad")
 	layout()
 	get_viewport().size_changed.connect(layout)
 
@@ -22,10 +27,11 @@ func _ready() -> void:
 func layout() -> void:
 	var size: Vector2 = get_viewport().get_visible_rect().size
 	var b: float = 128.0
-	left_button.position = Vector2(MARGIN, size.y - b - MARGIN)
-	right_button.position = Vector2(MARGIN * 2 + b, size.y - b - MARGIN)
-	jump_button.position = Vector2(size.x - b - MARGIN, size.y - b - MARGIN)
-	flip_button.position = Vector2(size.x - b * 2 - MARGIN * 2, size.y - b - MARGIN)
+	var y: float = size.y - b - MARGIN - LABEL_SPACE
+	left_button.position = Vector2(MARGIN, y)
+	right_button.position = Vector2(MARGIN * 2 + b, y)
+	jump_button.position = Vector2(size.x - b - MARGIN, y)
+	flip_button.position = Vector2(size.x - b * 2 - MARGIN * 2, y)
 	pause_button.position = Vector2(size.x - 96.0 - MARGIN, MARGIN)
 
 
@@ -37,10 +43,25 @@ func _input(event: InputEvent) -> void:
 		if event.pressed and not is_over_button(event.position):
 			cast_toward(event.position)
 
-	elif (event is InputEventMouseButton or event is InputEventMouseMotion) and event.device != InputEvent.DEVICE_ID_EMULATION:
+	elif Game.is_real_mouse_event(event):
 		if Game.touch_mode:
 			Game.touch_mode = false
 			visible = false
+
+
+## Texto bajo un botón para que se entienda qué hace.
+func add_caption(button: TouchScreenButton, text: String) -> void:
+	var label: Label = Label.new()
+	label.text = text
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.position = Vector2(-36.0, 128.0)
+	label.size = Vector2(200.0, LABEL_SPACE)
+	label.add_theme_font_size_override("font_size", 17)
+	label.add_theme_color_override("font_color", Color(1, 0.95, 1))
+	label.add_theme_color_override("font_outline_color", Color(0.12, 0.04, 0.2))
+	label.add_theme_constant_override("outline_size", 6)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	button.add_child(label)
 
 
 func is_over_button(screen_position: Vector2) -> bool:

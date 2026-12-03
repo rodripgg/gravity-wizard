@@ -27,6 +27,7 @@ Game="*res://scripts/autoload/game.gd"
 
 window/size/viewport_width=1152
 window/size/viewport_height=648
+window/handheld/orientation=4
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 

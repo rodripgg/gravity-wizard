@@ -36,6 +36,12 @@ var sfx_volume: float = 0.8
 var unlocked_level: int = 1
 ## true cuando el jugador está usando la pantalla táctil (lo activa TouchControls).
 var touch_mode: bool = false
+## Momento (ms) del último toque. Sirve para ignorar los eventos de ratón que los
+## navegadores móviles generan a partir de los toques.
+var last_touch_msec: int = -100000
+
+var rotate_overlay: CanvasLayer
+var paused_by_rotation: bool = false
 
 var music_player: AudioStreamPlayer
 var sfx_players: Array[AudioStreamPlayer] = []
@@ -46,7 +52,10 @@ var level_count_cache: int = -1
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	touch_mode = DisplayServer.is_touchscreen_available()
+	touch_mode = is_mobile_device() or DisplayServer.is_touchscreen_available()
+	build_rotate_overlay()
+	get_viewport().size_changed.connect(check_orientation)
+	check_orientation()
 
 	music_player = AudioStreamPlayer.new()
 	music_player.bus = &"Music"
@@ -135,6 +144,7 @@ func level_path(number: int) -> String:
 
 func goto_level(number: int) -> void:
 	get_tree().paused = false
+	request_fullscreen()  # por si el jugador salió de la pantalla completa
 	get_tree().change_scene_to_file(level_path(number))
 
 
@@ -192,5 +202,106 @@ func save_progress() -> void:
 
 func _input(event: InputEvent) -> void:
 	# Cualquier toque activa el modo táctil (también en el menú).
-	if event is InputEventScreenTouch and not touch_mode:
-		touch_mode = true
+	if event is InputEventScreenTouch or event is InputEventScreenDrag:
+		last_touch_msec = Time.get_ticks_msec()
+		if not touch_mode:
+			touch_mode = true
+			check_orientation()
+
+
+## Un ratón real solo desactiva el modo táctil en escritorio y si no ha habido
+## toques recientes.
+func is_real_mouse_event(event: InputEvent) -> bool:
+	if is_mobile_device():
+		return false
+	if not (event is InputEventMouseButton or event is InputEventMouseMotion):
+		return false
+	if event.device == InputEvent.DEVICE_ID_EMULATION:
+		return false
+	if Time.get_ticks_msec() - last_touch_msec < 1500:
+		return false
+	if event is InputEventMouseMotion and event.relative.length() < 2.0:
+		return false
+	return true
+
+
+func is_mobile_device() -> bool:
+	return OS.has_feature("mobile") or OS.has_feature("web_android") or OS.has_feature("web_ios")
+
+
+# ------------------------------------------------------------ pantalla
+
+## Pone el juego a pantalla completa e intenta bloquear la orientación horizontal.
+## En la web debe llamarse justo después de una pulsación del jugador.
+func request_fullscreen() -> void:
+	if not (touch_mode or is_mobile_device()):
+		return
+	if DisplayServer.window_get_mode() != DisplayServer.WINDOW_MODE_FULLSCREEN:
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
+	if OS.has_feature("web"):
+		JavaScriptBridge.eval("""
+			(function () {
+				var el = document.documentElement;
+				var lock = function () {
+					if (screen.orientation && screen.orientation.lock) {
+						screen.orientation.lock('landscape').catch(function () {});
+					}
+				};
+				if (!document.fullscreenElement && el.requestFullscreen) {
+					el.requestFullscreen({ navigationUI: 'hide' }).then(lock).catch(lock);
+				} else {
+					lock();
+				}
+			})();
+		""", true)
+
+
+func build_rotate_overlay() -> void:
+	rotate_overlay = CanvasLayer.new()
+	rotate_overlay.layer = 128
+	rotate_overlay.visible = false
+	add_child(rotate_overlay)
+
+	var bg: ColorRect = ColorRect.new()
+	bg.color = Color(0.07, 0.03, 0.14)
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bg.mouse_filter = Control.MOUSE_FILTER_STOP
+	rotate_overlay.add_child(bg)
+
+	var box: VBoxContainer = VBoxContainer.new()
+	box.set_anchors_preset(Control.PRESET_FULL_RECT)
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_theme_constant_override("separation", 24)
+	bg.add_child(box)
+
+	var icon: TextureRect = TextureRect.new()
+	icon.texture = load("res://assets/sprites/ui/rotate_device.png")
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.custom_minimum_size = Vector2(420, 420)
+	box.add_child(icon)
+
+	var label: Label = Label.new()
+	label.text = "Gira el dispositivo\npara jugar en horizontal"
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.add_theme_font_size_override("font_size", 84)
+	label.add_theme_color_override("font_color", Color(1, 0.9, 0.6))
+	box.add_child(label)
+
+
+## En móviles, si la pantalla está en vertical, tapa el juego y lo pausa.
+func check_orientation() -> void:
+	if rotate_overlay == null:
+		return
+	var size: Vector2i = DisplayServer.window_get_size()
+	var portrait: bool = (touch_mode or is_mobile_device()) and size.y > size.x
+	if portrait == rotate_overlay.visible:
+		return
+
+	rotate_overlay.visible = portrait
+	if portrait:
+		paused_by_rotation = not get_tree().paused
+		get_tree().paused = true
+	elif paused_by_rotation:
+		paused_by_rotation = false
+		get_tree().paused = false

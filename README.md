@@ -16,7 +16,9 @@ invertir la gravedad: la suya propia y la de las cajas que tiene alrededor.
 | Pausa | Esc / P | Start |
 
 **Táctil** (se activa solo al tocar la pantalla): flechas para moverse, botones de
-salto e inversión, y **tocar cualquier punto** lanza el hechizo hacia allí.
+*Saltar* e *Invertir gravedad*, y **tocar cualquier punto** lanza el hechizo hacia allí.
+En móviles el juego pasa a pantalla completa al pulsar en la portada y pide girar
+el dispositivo si está en vertical. Iconos: `tools/make_touch_icons.py`.
 
 El juego tiene portada ("pulsa para empezar", adaptada a teclado, mando o táctil), menú principal (continuar, selector de niveles, opciones de
 volumen, controles), menú de pausa, música, efectos de sonido y guarda el progreso

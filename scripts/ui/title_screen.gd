@@ -56,12 +56,14 @@ func update_prompt(event: InputEvent) -> void:
 	elif event is InputEventJoypadButton or event is InputEventJoypadMotion \
 			or (event == null and not Input.get_connected_joypads().is_empty()):
 		prompt.text = "Pulsa START para empezar"
-	elif event is InputEventKey or (event is InputEventMouseButton and event.device != InputEvent.DEVICE_ID_EMULATION) or event == null:
+	elif event is InputEventKey or (event is InputEventMouseButton and Game.is_real_mouse_event(event)) or event == null:
 		prompt.text = "Pulsa cualquier tecla para empezar"
 
 
 func start() -> void:
 	started = true
+	# Pantalla completa y horizontal en dispositivos táctiles (necesita la pulsación).
+	Game.request_fullscreen()
 	Game.play_sfx("ui", 0.0)
 	var tween: Tween = create_tween()
 	tween.tween_property(fade, "color:a", 1.0, 0.45)

@@ -20,6 +20,9 @@ extends CharacterBody2D
 @export var gamepad_reticle_distance: float = 120.0
 @export var hide_system_cursor: bool = true
 @onready var aim_reticle: Sprite2D = $AimReticle
+@onready var collision_shape: CollisionShape2D = $CollisionShape2D
+# Posición vertical normal del pivote del hechizo (para reflejarla boca arriba).
+@onready var spell_pivot_base_y: float = $SpellPivot.position.y
 var is_using_gamepad_aim: bool = false
 
 @export_category("Spell")
@@ -431,16 +434,24 @@ func update_visual_orientation(animated: bool = false) -> void:
 	visuals.scale.y = 1.0
 	visuals.scale.x = target_scale_x
 
+	# La colisión no está centrada en el origen del nodo: al rotar 180° hay que
+	# girar alrededor de su centro para que los pies queden pegados al techo.
+	var center_y: float = collision_shape.position.y
+	var target_position: Vector2 = Vector2(0.0, 2.0 * center_y) if is_gravity_up else Vector2.ZERO
+	spell_pivot.position.y = 2.0 * center_y - spell_pivot_base_y if is_gravity_up else spell_pivot_base_y
+
 	if gravity_flip_tween != null:
 		gravity_flip_tween.kill()
 
 	if animated and gravity_flip_rotation_time > 0.0:
-		gravity_flip_tween = create_tween()
+		gravity_flip_tween = create_tween().set_parallel(true)
 		gravity_flip_tween.tween_property(
 			visuals,
 			"rotation",
 			target_rotation,
 			gravity_flip_rotation_time
 		).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		gravity_flip_tween.tween_property(visuals, "position", target_position, gravity_flip_rotation_time)
 	else:
 		visuals.rotation = target_rotation
+		visuals.position = target_position
