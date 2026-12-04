@@ -5,6 +5,10 @@ extends Area2D
 ## superior izquierda de la zona.
 
 @export var size: Vector2 = Vector2(54, 54)
+## Las palancas y botones pueden encender/apagar la zona (set_active).
+@export var starts_active: bool = true
+## Si es true, set_active(true) apaga la zona (zona encendida que se apaga con un botón).
+@export var inverted: bool = false
 
 const FILL: Color = Color(0.62, 0.36, 1.0, 0.16)
 const EDGE: Color = Color(0.82, 0.62, 1.0, 0.55)
@@ -13,6 +17,9 @@ const CHEVRON: Color = Color(0.9, 0.78, 1.0, 0.5)
 ## Cuerpos que la zona ha invertido al entrar (solo esos se restauran al salir).
 var inside: Dictionary = {}
 var t: float = 0.0
+var is_active: bool = true
+var strength: float = 1.0  # 0..1, para el fundido visual
+var particles: CPUParticles2D
 
 
 func _ready() -> void:
@@ -29,6 +36,29 @@ func _ready() -> void:
 	add_particles()
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)
+	is_active = starts_active
+	strength = 1.0 if is_active else 0.0
+	monitoring = is_active
+	particles.emitting = is_active
+
+
+func set_active(signal_value: bool) -> void:
+	var value: bool = signal_value != inverted
+	if value == is_active:
+		return
+	is_active = value
+	Game.play_sfx("mechanism")
+	FX.shake(0.12)
+	particles.emitting = value
+	if not value:
+		# Al apagarse, todo lo que estaba dentro recupera su gravedad.
+		for body in inside.keys():
+			if is_instance_valid(body):
+				body.call("zone_flip")
+		inside.clear()
+	set_deferred("monitoring", value)
+	var tw: Tween = create_tween()
+	tw.tween_property(self, "strength", 1.0 if value else 0.0, 0.25)
 
 
 func add_particles() -> void:
@@ -51,6 +81,7 @@ func add_particles() -> void:
 	ramp.set_color(ramp.get_point_count() - 1, Color(0.85, 0.7, 1.0, 0.0))
 	p.color_ramp = ramp
 	add_child(p)
+	particles = p
 
 
 func _process(delta: float) -> void:
@@ -59,7 +90,11 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), FILL)
+	if strength <= 0.01:
+		# Apagada: sólo el contorno, tenue.
+		draw_rect(Rect2(Vector2(0.5, 0.5), size - Vector2.ONE), Color(EDGE.r, EDGE.g, EDGE.b, 0.18), false, 1.0)
+		return
+	draw_rect(Rect2(Vector2.ZERO, size), Color(FILL.r, FILL.g, FILL.b, FILL.a * strength))
 	# Bordes discontinuos a los lados.
 	var dash: float = 6.0
 	var y: float = fmod(t * 12.0, dash * 2.0) - dash * 2.0
@@ -71,7 +106,7 @@ func _draw() -> void:
 			draw_line(Vector2(size.x - 0.5, size.y - b), Vector2(size.x - 0.5, size.y - a), EDGE, 1.0)
 		y += dash * 2.0
 	# Flechas que suben y bajan: "aquí la gravedad se invierte".
-	var alpha: float = 0.35 + 0.25 * sin(t * 3.0)
+	var alpha: float = (0.35 + 0.25 * sin(t * 3.0)) * strength
 	var col: Color = Color(CHEVRON.r, CHEVRON.g, CHEVRON.b, alpha)
 	var cx: float = size.x / 2.0
 	var step: float = 54.0
@@ -86,7 +121,7 @@ func _draw() -> void:
 
 
 func _on_body_entered(body: Node) -> void:
-	if not body.has_method("zone_flip"):
+	if not is_active or inside.has(body) or not body.has_method("zone_flip"):
 		return
 	if body.call("zone_flip"):
 		inside[body] = true

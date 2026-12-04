@@ -16,6 +16,8 @@
 [ext_resource type="PackedScene" path="res://scenes/objects/ManaOrb.tscn" id="14_orb"]
 [ext_resource type="PackedScene" path="res://scenes/objects/Checkpoint.tscn" id="15_checkpoint"]
 [ext_resource type="PackedScene" path="res://scenes/objects/SecretCoin.tscn" id="16_coin"]
+[ext_resource type="PackedScene" path="res://scenes/objects/FragileBlock.tscn" id="17_fragile"]
+[ext_resource type="PackedScene" path="res://scenes/objects/GravityZone.tscn" id="18_zone"]
 
 [node name="Level14" type="Node2D"]
 script = ExtResource("1_level")

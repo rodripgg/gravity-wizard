@@ -37,8 +37,10 @@ Leyenda del mapa (1 carácter = 1 tile de 18x18 px):
   =  bloque frágil (lo rompe una caja de plomo al caerle encima)
   z  zona de gravedad (cada grupo conexo de "z" forma un rectángulo; invierte
      la gravedad del mago y de las cajas mientras están dentro)
-  a-h  celdas de un puente/compuerta; su tipo se define en "groups":
-       "show" = aparece al activarse (puente), "hide" = desaparece al activarse (compuerta)
+  a-y  (minúsculas salvo z) celdas de un puente/compuerta/zona; su tipo se define en "groups":
+       "show" = aparece al activarse (puente), "hide" = desaparece al activarse (compuerta),
+       "zone_off" = zona de gravedad que se enciende al activarse,
+       "zone_on" = zona de gravedad que se apaga al activarse
   Los botones y palancas se enlazan, en orden de lectura (fila a fila, de izquierda
   a derecha), con las cadenas de "links": p.ej. links=["a", "bc"].
 """
@@ -124,7 +126,7 @@ class Level:
 
     def support(self, x, y):
         c = self.ch(x, y)
-        return c == "#" or c == "X" or c == "=" or c in self.groups
+        return c == "#" or c == "X" or c == "=" or (c in self.groups and not self.groups[c].startswith("zone"))
 
     def zones(self):
         """Rectángulos (x, y, w, h) que envuelven cada grupo conexo de "z"."""
@@ -245,6 +247,19 @@ class Level:
         for g in sorted(group_cells):
             cs = group_cells[g]
             kind = self.groups[g]
+            if kind.startswith("zone"):
+                # Zona de gravedad conmutable: "zone_on" (encendida, se apaga al activarse)
+                # o "zone_off" (apagada, se enciende al activarse).
+                xs = [c[0] for c in cs]
+                ys = [c[1] for c in cs]
+                gx, gy = min(xs), min(ys)
+                nname = "Zone" + g.upper()
+                group_node[g] = nname
+                node('[node name="%s" parent="Interactables" instance=ExtResource("%s")]\nposition = %s\nsize = %s\n'
+                     'starts_active = %s\ninverted = %s\n'
+                     % (nname, ids["zone"], v2(gx * T, gy * T), v2((max(xs) - gx + 1) * T, (max(ys) - gy + 1) * T),
+                        str(kind == "zone_on").lower(), str(kind == "zone_on").lower()))
+                continue
             xs = [c[0] for c in cs]
             ys = [c[1] for c in cs]
             gx, gy = min(xs), min(ys)
