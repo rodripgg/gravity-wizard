@@ -70,7 +70,7 @@ var gravity_flip_tween: Tween
 ## Pulso gravitatorio (desde el nivel Game.PULSE_LEVEL): impulso contra la propia
 ## gravedad (sirve como salto en el aire) y empuja las cajas cercanas.
 @export var pulse_mana_cost: float = 20.0
-@export var pulse_velocity: float = 330.0
+@export var pulse_velocity: float = 380.0
 @export var pulse_radius: float = 80.0
 @export var pulse_cooldown: float = 0.35
 @export var mana_regen_per_second: float = 0.0

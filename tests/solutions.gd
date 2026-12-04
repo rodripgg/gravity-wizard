@@ -139,6 +139,34 @@ const LEVELS: Dictionary = {
 		["walk", 950], ["walk", 1100], ["land"], ["shoot", "Objects/GravityBox2"], ["wait", 1.0], ["shoot", "Objects/GravityBox2"],
 		["wait", 1.5], ["walk", 1150], ["land"], ["jump", "right", 0.5], ["land"], ["walk", 1359],
 	],
+	21: [
+		["walk", 185], ["jump", "right", 0.35], ["pulse", "right", 0.6], ["land"], ["walk", 340], ["land"],
+		["walk", 345], ["jump", "right", 0.5], ["pulse", "right", 1.1], ["land"], ["walk", 712], ["pulse"],
+		["wait", 1.0], ["jump", "right", 1.0], ["land"], ["walk", 940], ["walk", 950], ["jump", "right", 0.45],
+		["pulse", "right", 1.1], ["land"], ["walk", 1135], ["jump", "right", 0.35], ["pulse", "right", 0.8], ["land"],
+		["walk", 1449],
+	],
+	22: [
+		["walk", 90], ["flip"], ["land"], ["walk", 200], ["jump", "right", 0.5], ["pulse", "right", 1.0],
+		["land"], ["walk", 639], ["flip"], ["land"], ["pulse"], ["wait", 1.2],
+		["walk", 760], ["jump", "right", 0.8], ["land"], ["walk", 975], ["jump", "right", 0.2], ["land"],
+		["jump", "up", 0.4], ["pulse", "right", 0.9], ["land"], ["walk", 1118], ["right", 0.08], ["pulse", "right", 1.0],
+		["land"], ["walk", 1557],
+	],
+	23: [
+		["walk", 160], ["jump", "up", 0.4], ["pulse"], ["wait", 1.2], ["walk", 576], ["shoot", "Objects/GravityBox2"],
+		["wait", 1.5], ["walk", 615], ["pulse"], ["wait", 1.0], ["jump", "right", 0.5], ["pulse", "right", 1.1],
+		["land"], ["walk", 960], ["shoot", "Objects/GravityBox3"], ["wait", 1.5], ["walk", 1090], ["jump", "right", 0.2],
+		["land"], ["jump", "up", 0.4], ["pulse", "right", 0.9], ["land"], ["walk", 1233],
+	],
+	24: [
+		["walk", 120], ["wait", 1.2], ["walk", 300], ["jump", "up", 0.35], ["pulse", "right", 0.8], ["land"],
+		["walk", 420], ["pulse"], ["wait", 1.0], ["walk", 830], ["land"], ["walk", 855],
+		["walk", 930], ["land"], ["shoot", "Objects/GravityBox2"], ["wait", 1.2], ["shoot", "Objects/GravityBox2"], ["wait", 1.5],
+		["walk", 975], ["land"], ["jump", "right", 0.5], ["land"], ["walk", 1095], ["land"],
+		["walk", 1251], ["jump", "up", 0.3], ["right", 0.4], ["land"], ["walk", 1380], ["right", 0.08],
+		["pulse", "right", 1.0], ["land"], ["walk", 1809],
+	],
 }
 
 const SECRETS: Dictionary = {
@@ -270,5 +298,37 @@ const SECRETS: Dictionary = {
 		["land"], ["walk", 720], ["shoot", "Objects/GravityBox3"], ["wait", 1.5], ["walk", 830], ["wait", 1.4],
 		["walk", 950], ["walk", 1100], ["land"], ["shoot", "Objects/GravityBox2"], ["wait", 1.0], ["shoot", "Objects/GravityBox2"],
 		["wait", 1.5], ["walk", 1150], ["land"], ["jump", "right", 0.5], ["land"], ["walk", 1359],
+	],
+	21: [
+		["walk", 185], ["jump", "right", 0.35], ["pulse", "right", 0.6], ["land"], ["walk", 340], ["land"],
+		["walk", 345], ["jump", "right", 0.3], ["pulse", "right", 0.4], ["pulse", "right", 1.2], ["land"], ["walk", 712],
+		["pulse"], ["wait", 1.0], ["jump", "right", 1.0], ["land"], ["walk", 940], ["walk", 950],
+		["jump", "right", 0.45], ["pulse", "right", 1.1], ["land"], ["walk", 1135], ["jump", "right", 0.35], ["pulse", "right", 0.8],
+		["land"], ["walk", 1449],
+	],
+	22: [
+		["walk", 90], ["flip"], ["land"], ["walk", 200], ["jump", "right", 0.5], ["pulse", "right", 1.0],
+		["land"], ["walk", 639], ["flip"], ["land"], ["pulse"], ["wait", 1.2],
+		["walk", 760], ["jump", "right", 0.8], ["land"], ["walk", 975], ["jump", "right", 0.2], ["land"],
+		["jump", "up", 0.4], ["pulse", "right", 0.9], ["land"], ["walk", 1118], ["right", 0.08], ["pulse", "right", 1.0],
+		["land"], ["walk", 1458], ["flip"], ["land"], ["walk", 1470], ["flip"],
+		["land"], ["walk", 1557],
+	],
+	23: [
+		["walk", 160], ["jump", "up", 0.4], ["pulse"], ["wait", 1.2], ["walk", 300], ["flip"],
+		["land"], ["walk", 330], ["jump", "right", 0.45], ["land"], ["walk", 412], ["land"],
+		["flip"], ["land"], ["walk", 576], ["shoot", "Objects/GravityBox2"], ["wait", 1.5], ["walk", 615],
+		["pulse"], ["wait", 1.0], ["jump", "right", 0.5], ["pulse", "right", 1.1], ["land"], ["walk", 960],
+		["shoot", "Objects/GravityBox3"], ["wait", 1.5], ["walk", 1090], ["jump", "right", 0.2], ["land"], ["jump", "up", 0.4],
+		["pulse", "right", 0.9], ["land"], ["walk", 1233],
+	],
+	24: [
+		["walk", 120], ["wait", 1.2], ["walk", 300], ["jump", "up", 0.35], ["pulse", "right", 0.8], ["land"],
+		["walk", 420], ["pulse"], ["wait", 1.0], ["walk", 765], ["flip"], ["land"],
+		["flip"], ["land"], ["walk", 830], ["land"], ["walk", 855], ["walk", 930],
+		["land"], ["shoot", "Objects/GravityBox2"], ["wait", 1.2], ["shoot", "Objects/GravityBox2"], ["wait", 1.5], ["walk", 975],
+		["land"], ["jump", "right", 0.5], ["land"], ["walk", 1095], ["land"], ["walk", 1251],
+		["jump", "up", 0.3], ["right", 0.4], ["land"], ["walk", 1380], ["right", 0.08], ["pulse", "right", 1.0],
+		["land"], ["walk", 1809],
 	],
 }
