@@ -29,6 +29,8 @@ func apply_gravity_spell() -> void:
 	used = true
 	is_on = not is_on
 	Game.play_sfx("lever")
+	FX.burst(global_position, FX.GOLD, 10, 70.0, Vector2.ZERO, 180.0, 0.35, Vector2(0, 120), 1.6)
+	FX.shake(0.1)
 	update_sprite()
 	play_toggle_effect()
 	notify_targets()

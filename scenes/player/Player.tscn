@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" uid="uid://ykuhibpyeb5j" path="res://scenes/fx/GravitySpellProjectile.tscn" id="2_4kuee"]
 [ext_resource type="PackedScene" uid="uid://didq3m5cqnlc0" path="res://scenes/fx/SpellCastParticles.tscn" id="3_tpg5x"]
 [ext_resource type="Texture2D" uid="uid://fa3c0jpchqc8" path="res://assets/sprites/tiles/tilemap.png" id="4_524rm"]
+[ext_resource type="Script" path="res://scripts/fx/game_camera.gd" id="5_cam"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_gfjak"]
 size = Vector2(17, 21)
@@ -283,7 +284,9 @@ points = PackedVector2Array(0, 0, 40, 0)
 width = 2.0
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=187646354]
+ignore_rotation = false
 zoom = Vector2(2, 2)
+script = ExtResource("5_cam")
 limit_left = -340
 limit_top = -160
 limit_right = 400

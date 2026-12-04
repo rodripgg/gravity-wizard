@@ -74,6 +74,7 @@ func update_button_state() -> void:
 
 	if is_pressed:
 		Game.play_sfx("button")
+		FX.dust(global_position + Vector2.DOWN.rotated(global_rotation) * 6.0, Vector2.UP.rotated(global_rotation), 0.4)
 
 	animate_button()
 	notify_target_bridge()

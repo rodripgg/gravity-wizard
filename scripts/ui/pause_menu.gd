@@ -51,5 +51,4 @@ func close() -> void:
 
 
 func _on_restart_pressed() -> void:
-	get_tree().paused = false
-	get_tree().reload_current_scene()
+	Game.restart_level_from_start()

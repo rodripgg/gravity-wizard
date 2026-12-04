@@ -49,6 +49,13 @@ var next_voice: int = 0
 var current_music: String = ""
 var level_count_cache: int = -1
 
+## Monedas secretas encontradas: { número de nivel: true }.
+var secrets: Dictionary = {}
+## Punto de control activo: {level, position, gravity, mana, collected}. Vacío = ninguno.
+var checkpoint: Dictionary = {}
+## Rutas (relativas al nivel) de los objetos recogidos en el intento actual.
+var level_collected: Array[String] = []
+
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -144,16 +151,19 @@ func level_path(number: int) -> String:
 
 func goto_level(number: int) -> void:
 	get_tree().paused = false
+	clear_checkpoint()
 	request_fullscreen()  # por si el jugador salió de la pantalla completa
 	get_tree().change_scene_to_file(level_path(number))
 
 
 func goto_main_menu() -> void:
 	get_tree().paused = false
+	clear_checkpoint()
 	get_tree().change_scene_to_file(MAIN_MENU_PATH)
 
 
 func complete_level(number: int) -> void:
+	clear_checkpoint()
 	if number <= 0:
 		return
 
@@ -164,7 +174,57 @@ func complete_level(number: int) -> void:
 
 func reset_progress() -> void:
 	unlocked_level = 1
+	secrets.clear()
 	save_progress()
+
+
+# ------------------------------------------------------------------ secretos
+func collect_secret(level: int) -> void:
+	if level <= 0 or secrets.has(level):
+		return
+	secrets[level] = true
+	save_progress()
+
+
+func has_secret(level: int) -> bool:
+	return secrets.has(level)
+
+
+func secret_count() -> int:
+	return secrets.size()
+
+
+# ------------------------------------------------------------------ puntos de control
+## Anota un objeto recogido (llave, orbe...) para restaurarlo al volver a un punto de control.
+func note_collected(node: Node) -> void:
+	var scene: Node = get_tree().current_scene
+	if scene == null or not scene.is_ancestor_of(node):
+		return
+	var path: String = str(scene.get_path_to(node))
+	if not level_collected.has(path):
+		level_collected.append(path)
+
+
+func set_checkpoint(level: int, position: Vector2, gravity: Vector2, mana: float) -> void:
+	checkpoint = {
+		"level": level,
+		"position": position,
+		"gravity": gravity,
+		"mana": mana,
+		"collected": level_collected.duplicate(),
+	}
+
+
+func clear_checkpoint() -> void:
+	checkpoint = {}
+	level_collected.clear()
+
+
+## Reinicia el nivel desde el principio (descarta el punto de control).
+func restart_level_from_start() -> void:
+	clear_checkpoint()
+	get_tree().paused = false
+	get_tree().reload_current_scene()
 
 
 # ------------------------------------------------------------------ guardado
@@ -192,11 +252,15 @@ func load_progress() -> void:
 		return
 
 	unlocked_level = int(cfg.get_value("progress", "unlocked_level", 1))
+	secrets.clear()
+	for n in cfg.get_value("progress", "secrets", []):
+		secrets[int(n)] = true
 
 
 func save_progress() -> void:
 	var cfg: ConfigFile = ConfigFile.new()
 	cfg.set_value("progress", "unlocked_level", unlocked_level)
+	cfg.set_value("progress", "secrets", secrets.keys())
 	cfg.save(SAVE_PATH)
 
 

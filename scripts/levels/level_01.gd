@@ -4,7 +4,9 @@ extends Node2D
 ## - Mata al jugador si sale de los límites del nivel (caída al vacío).
 ## - Muestra el nombre del nivel al empezar.
 ## - Añade el menú de pausa (Esc) y los controles táctiles, y pone la música.
-## - R reinicia el nivel.
+## - R reinicia el nivel (desde el último punto de control, si hay uno).
+## - Rellena con terreno el margen exterior del nivel (la cámara puede asomarse a él).
+## - Restaura el estado del punto de control y muestra el indicador de la moneda secreta.
 
 const PAUSE_MENU_SCENE: PackedScene = preload("res://scenes/ui/PauseMenu.tscn")
 const TOUCH_CONTROLS_SCENE: PackedScene = preload("res://scenes/ui/TouchControls.tscn")
@@ -19,14 +21,22 @@ const TOUCH_CONTROLS_SCENE: PackedScene = preload("res://scenes/ui/TouchControls
 @onready var player: CharacterBody2D = $Player
 @onready var camera: Camera2D = $Player/Camera2D
 
+@onready var platforms: TileMapLayer = get_node_or_null("TileMapLayer")
 @onready var top_left: Marker2D = $CameraBounds/TopLeft
 @onready var bottom_right: Marker2D = $CameraBounds/BottomRight
 
 var bounds: Rect2
 
+## Tiles de margen que se rellenan alrededor del nivel.
+const BORDER_TILES: int = 10
+const BORDER_ATLAS: Vector2i = Vector2i(2, 6)
+
 
 func _ready() -> void:
 	apply_camera_limits()
+	fill_border()
+	restore_checkpoint()
+	build_secret_hud()
 	show_level_title()
 	add_child(TOUCH_CONTROLS_SCENE.instantiate())
 	add_child(PAUSE_MENU_SCENE.instantiate())
@@ -49,16 +59,66 @@ func apply_camera_limits() -> void:
 	var b: Vector2 = bottom_right.global_position
 	bounds = Rect2(Vector2(min(a.x, b.x), min(a.y, b.y)), (a - b).abs())
 
-	camera.limit_left = int(bounds.position.x)
-	camera.limit_top = int(bounds.position.y)
-	camera.limit_right = int(bounds.end.x)
-	camera.limit_bottom = int(bounds.end.y)
+	if camera.has_method("setup_bounds"):
+		camera.call("setup_bounds", bounds)
+	else:
+		camera.limit_left = int(bounds.position.x)
+		camera.limit_top = int(bounds.position.y)
+		camera.limit_right = int(bounds.end.x)
+		camera.limit_bottom = int(bounds.end.y)
 
 	camera.enabled = true
 	camera.position_smoothing_enabled = true
-	camera.position_smoothing_speed = 5.0
+	camera.position_smoothing_speed = 6.0
 
 	camera.reset_smoothing()
+
+
+## Rellena de terreno el exterior del nivel para que la cámara, al asomarse
+## fuera de los límites, muestre tierra y no el vacío.
+func fill_border() -> void:
+	if platforms == null:
+		return
+	var t: float = 18.0
+	var x0: int = int(floor(bounds.position.x / t))
+	var y0: int = int(floor(bounds.position.y / t))
+	var x1: int = int(ceil(bounds.end.x / t)) - 1
+	var y1: int = int(ceil(bounds.end.y / t)) - 1
+	for y in range(y0 - BORDER_TILES, y1 + BORDER_TILES + 1):
+		for x in range(x0 - BORDER_TILES, x1 + BORDER_TILES + 1):
+			if x >= x0 and x <= x1 and y >= y0 and y <= y1:
+				continue
+			var cell: Vector2i = Vector2i(x, y)
+			if platforms.get_cell_source_id(cell) == -1:
+				platforms.set_cell(cell, 0, BORDER_ATLAS)
+
+
+func restore_checkpoint() -> void:
+	var cp: Dictionary = Game.checkpoint
+	if cp.is_empty() or int(cp.get("level", -1)) != level_number:
+		Game.clear_checkpoint()
+		return
+	player.call("apply_checkpoint", cp)
+	camera.reset_smoothing()
+	for path: String in cp["collected"]:
+		var node: Node = get_node_or_null(path)
+		if node != null and node.has_method("restore_collected"):
+			node.call("restore_collected")
+	Game.level_collected.assign(cp["collected"])
+	for c in get_tree().get_nodes_in_group("checkpoints"):
+		if (c as Node2D).global_position.distance_to(cp["position"]) < 24.0:
+			c.call("set_active", true)
+
+
+## Indicador de la moneda secreta (solo si el nivel tiene una).
+func build_secret_hud() -> void:
+	if find_child("SecretCoin", true, false) == null:
+		return
+	var layer: CanvasLayer = CanvasLayer.new()
+	layer.name = "SecretHUD"
+	layer.layer = 50
+	layer.set_script(preload("res://scripts/ui/secret_hud.gd"))
+	add_child(layer)
 
 
 func check_out_of_bounds() -> void:

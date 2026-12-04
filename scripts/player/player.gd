@@ -6,6 +6,17 @@ extends CharacterBody2D
 @export var friction: float = 1800.0
 @export var jump_velocity: float = 360.0
 @export var gravity_force: float = 950.0
+## Margen para saltar justo después de dejar el borde (coyote time).
+@export var coyote_time: float = 0.1
+## Si se pulsa saltar un poco antes de tocar el suelo, el salto se recuerda.
+@export var jump_buffer_time: float = 0.12
+## Al soltar saltar mientras sube, la velocidad se multiplica por esto (salto variable).
+@export var jump_cut_factor: float = 0.5
+
+@export_category("Game Feel")
+@export var squash_return_speed: float = 12.0
+@export var run_dust_interval: float = 0.22
+@export var hard_landing_speed: float = 420.0
 
 @export_category("Aiming")
 @export var gamepad_aim_deadzone: float = 0.25
@@ -68,6 +79,16 @@ var aim_dir: Vector2 = Vector2.RIGHT
 
 var move_input_dir: float = 0.0
 
+var coyote_timer: float = 0.0
+var jump_buffer_timer: float = 0.0
+var is_jumping: bool = false
+var was_on_floor: bool = true
+var last_fall_speed: float = 0.0
+var run_dust_timer: float = 0.0
+var squash: Vector2 = Vector2.ONE
+## Altura de los pies en el espacio local de Visuals (pivote del squash & stretch).
+var feet_y: float = 19.0
+
 # Apuntado táctil: TouchControls llama a touch_cast_at() con la posición tocada.
 var touch_aim_world: Vector2 = Vector2.ZERO
 var touch_aim_timer: float = 0.0
@@ -77,21 +98,43 @@ func _ready() -> void:
 	if hide_system_cursor:
 		Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
 	current_mana = clamp(current_mana, 0.0, max_mana)
+	style_mana_bar()
 	update_mana_bar()
 	mana_bar.visible = true
+	feet_y = collision_shape.position.y + (collision_shape.shape as RectangleShape2D).size.y * 0.5
 	update_visual_orientation(false)
+
+
+func style_mana_bar() -> void:
+	var fill: StyleBoxFlat = StyleBoxFlat.new()
+	fill.bg_color = Color(0.66, 0.3, 1.0)
+	fill.border_color = Color(0.86, 0.66, 1.0)
+	fill.border_width_bottom = 3
+	fill.set_corner_radius_all(3)
+	var bg: StyleBoxFlat = StyleBoxFlat.new()
+	bg.bg_color = Color(0.12, 0.05, 0.2, 0.9)
+	bg.set_corner_radius_all(3)
+	mana_bar.add_theme_stylebox_override("fill", fill)
+	mana_bar.add_theme_stylebox_override("background", bg)
+	var back: ColorRect = mana_bar.get_parent().get_node_or_null("ManaBackground")
+	if back != null:
+		back.color = Color(0.2, 0.08, 0.3, 0.75)
 
 func _physics_process(delta: float) -> void:
 	if is_dead:
 		handle_death_physics(delta)
+		update_squash(delta)
 		return
 	handle_mana_regeneration(delta)
 	handle_aiming()
 	handle_spell()
 	handle_movement(delta)
 	update_animation()
+	last_fall_speed = velocity.dot(gravity_dir)
 	move_and_slide()
 	handle_push_collisions()
+	handle_landing_and_dust(delta)
+	update_squash(delta)
 
 
 func handle_movement(delta: float) -> void:
@@ -113,9 +156,67 @@ func handle_movement(delta: float) -> void:
 		)
 	velocity += gravity_dir * gravity_force * delta
 	up_direction = -gravity_dir
-	if is_on_floor() and Input.is_action_just_pressed("jump"):
-		velocity = -gravity_dir * jump_velocity * 1.2 + Vector2(velocity.x, 0.0)
-		Game.play_sfx("jump")
+
+	if is_on_floor():
+		coyote_timer = coyote_time
+		is_jumping = false
+	else:
+		coyote_timer -= delta
+
+	if Input.is_action_just_pressed("jump"):
+		jump_buffer_timer = jump_buffer_time
+	else:
+		jump_buffer_timer -= delta
+
+	if jump_buffer_timer > 0.0 and coyote_timer > 0.0:
+		do_jump()
+	elif is_jumping and not Input.is_action_pressed("jump") and velocity.dot(gravity_dir) < 0.0:
+		# Salto variable: soltar el botón corta la subida.
+		velocity = velocity.slide(gravity_dir) + gravity_dir * velocity.dot(gravity_dir) * jump_cut_factor
+		is_jumping = false
+
+
+func do_jump() -> void:
+	velocity = -gravity_dir * jump_velocity * 1.2 + Vector2(velocity.x, 0.0)
+	jump_buffer_timer = 0.0
+	coyote_timer = 0.0
+	is_jumping = true
+	Game.play_sfx("jump")
+	squash = Vector2(0.7, 1.35)
+	FX.dust(get_feet_position(), -gravity_dir, 0.6)
+
+
+## Posición de los pies en el mundo (según la gravedad actual).
+func get_feet_position() -> Vector2:
+	var center: Vector2 = collision_shape.global_position
+	var half: float = (collision_shape.shape as RectangleShape2D).size.y * 0.5 * global_scale.y
+	return center + gravity_dir * half
+
+
+func handle_landing_and_dust(delta: float) -> void:
+	var on_floor: bool = is_on_floor()
+	if on_floor and not was_on_floor:
+		var strength: float = clamp(last_fall_speed / hard_landing_speed, 0.2, 1.5)
+		squash = Vector2(1.0 + 0.35 * strength, 1.0 - 0.3 * strength)
+		FX.dust(get_feet_position(), -gravity_dir, strength)
+		if last_fall_speed > hard_landing_speed:
+			FX.shake(0.25 * strength)
+	was_on_floor = on_floor
+
+	if on_floor and abs(velocity.x) > 60.0:
+		run_dust_timer -= delta
+		if run_dust_timer <= 0.0:
+			run_dust_timer = run_dust_interval
+			FX.burst(get_feet_position(), FX.DUST, 3, 25.0, Vector2(-sign(velocity.x), 0.0) - gravity_dir * 0.6, 30.0, 0.3, Vector2.ZERO, 1.6)
+	else:
+		run_dust_timer = 0.0
+
+
+func update_squash(delta: float) -> void:
+	squash = squash.lerp(Vector2.ONE, clamp(squash_return_speed * delta, 0.0, 1.0))
+	animated_sprite.scale = squash
+	# Escala con pivote en los pies para que no "floten" al aplastarse.
+	animated_sprite.position.y = feet_y * (1.0 - squash.y)
 
 func handle_aiming() -> void:
 	var gamepad_vector: Vector2 = Input.get_vector(
@@ -291,6 +392,15 @@ func update_facing_from_aim() -> void:
 		facing_dir = -1
 		update_visual_orientation()
 
+## Muerte por una caja que cae encima.
+func crush(source_position: Vector2) -> void:
+	if is_dead:
+		return
+	squash = Vector2(1.6, 0.35)
+	FX.dust(get_feet_position(), -gravity_dir, 1.5)
+	die(source_position)
+
+
 func die(source_position: Vector2 = Vector2.ZERO) -> void:
 	if is_dead:
 		return
@@ -298,6 +408,12 @@ func die(source_position: Vector2 = Vector2.ZERO) -> void:
 	Game.play_sfx("death", 0.0)
 	can_cast_spell = false
 	is_casting_spell = false
+	FX.burst(global_position, Color(1, 1, 1), 18, 140.0, Vector2.ZERO, 180.0, 0.5, Vector2.ZERO, 2.5)
+	FX.magic(global_position, 22, 130.0)
+	FX.shake(0.7)
+	FX.hitstop(0.09)
+	if squash.y > 0.5:
+		squash = Vector2(1.4, 0.6)
 	var away_sign: float = sign(global_position.x - source_position.x)
 	if away_sign == 0.0:
 		away_sign = -float(facing_dir)
@@ -361,6 +477,8 @@ func launch(launch_velocity: Vector2) -> void:
 		return
 	# Conserva la velocidad perpendicular y reemplaza la del eje de lanzamiento.
 	velocity = velocity.slide(launch_velocity.normalized()) + launch_velocity
+	is_jumping = false
+	squash = Vector2(0.65, 1.4)
 
 
 func can_press_pressure_button() -> bool:
@@ -418,6 +536,10 @@ func cast_self_gravity_spell() -> void:
 	Game.play_sfx("flip")
 	invert_gravity()
 	spawn_spell_cast_particles(global_position, -gravity_dir)
+	FX.magic(global_position, 16, 90.0)
+	FX.shake(0.18)
+	squash = Vector2(0.75, 1.3)
+	is_jumping = false
 
 func update_visual_orientation(animated: bool = false) -> void:
 	var is_gravity_up: bool = gravity_dir == Vector2.UP
@@ -455,3 +577,13 @@ func update_visual_orientation(animated: bool = false) -> void:
 	else:
 		visuals.rotation = target_rotation
 		visuals.position = target_position
+
+
+## Coloca al jugador en un punto de control (lo llama el nivel al cargar).
+func apply_checkpoint(data: Dictionary) -> void:
+	global_position = data["position"]
+	if data["gravity"] != gravity_dir:
+		gravity_dir = data["gravity"]
+		up_direction = -gravity_dir
+		update_visual_orientation(false)
+	set_mana(float(data["mana"]))

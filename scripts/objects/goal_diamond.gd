@@ -28,6 +28,9 @@ func complete_level() -> void:
 	collected = true
 	collision_shape.set_deferred("disabled", true)
 	Game.play_sfx("collect", 0.0)
+	FX.burst(global_position, Color(0.5, 0.85, 1.0), 26, 150.0, Vector2.ZERO, 180.0, 0.7, Vector2.ZERO, 2.6)
+	FX.burst(global_position, Color(1, 1, 1), 14, 90.0, Vector2.ZERO, 180.0, 0.5, Vector2.ZERO, 1.8)
+	FX.shake(0.35)
 	Game.complete_level(int(get_tree().current_scene.get("level_number")))
 
 	play_collect_effect()

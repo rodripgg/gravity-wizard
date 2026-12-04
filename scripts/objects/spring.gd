@@ -18,7 +18,8 @@ func _on_body_entered(body: Node) -> void:
 	if not body.has_method("launch"):
 		return
 
-	var now: float = Time.get_ticks_msec() / 1000.0
+	# Tiempo de juego (no real): respeta pausas, hitstop y simulaciones aceleradas.
+	var now: float = float(Engine.get_physics_frames()) / float(Engine.physics_ticks_per_second)
 
 	if recent_bodies.has(body) and now - float(recent_bodies[body]) < cooldown:
 		return
@@ -29,6 +30,8 @@ func _on_body_entered(body: Node) -> void:
 	body.call("launch", direction * launch_speed)
 	Game.play_sfx("spring")
 	play_bounce_effect()
+	FX.dust(global_position, direction, 0.8)
+	FX.shake(0.15)
 
 
 func play_bounce_effect() -> void:

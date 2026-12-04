@@ -6,6 +6,7 @@ extends SceneTree
 ## Uso (headless):
 ##   godot --headless --fixed-fps 60 -s res://tests/bot_runner.gd -- 3      (nivel 3)
 ##   godot --headless --fixed-fps 60 -s res://tests/bot_runner.gd -- all
+##   ... -- secret all     (rutas alternativas que recogen la moneda secreta)
 
 const Solutions = preload("res://tests/solutions.gd")
 const LEVEL_PATH: String = "res://scenes/levels/Level%02d.tscn"
@@ -14,6 +15,7 @@ const MAX_LEVEL_TIME: float = 90.0
 var queue: Array[int] = []
 var results: Dictionary = {}
 var verbose: bool = false
+var secret_mode: bool = false
 
 
 func _initialize() -> void:
@@ -21,8 +23,10 @@ func _initialize() -> void:
 	for a in args:
 		if a == "-v":
 			verbose = true
+		elif a == "secret":
+			secret_mode = true
 		elif a == "all":
-			for k in Solutions.LEVELS.keys():
+			for k in (Solutions.SECRETS if secret_mode else Solutions.LEVELS).keys():
 				queue.append(int(k))
 		elif a.is_valid_int():
 			queue.append(int(a))
@@ -45,7 +49,8 @@ func run_next() -> void:
 	change_scene_to_file(LEVEL_PATH % level)
 	var bot: Bot = Bot.new()
 	bot.level = level
-	bot.steps = Solutions.LEVELS.get(level, [])
+	bot.steps = (Solutions.SECRETS if secret_mode else Solutions.LEVELS).get(level, [])
+	bot.require_coin = secret_mode
 	bot.verbose = verbose
 	bot.finished.connect(_on_bot_finished.bind(bot))
 	root.add_child.call_deferred(bot)
@@ -81,6 +86,9 @@ class Bot extends Node:
 	var first_frame: bool = false
 	var shot: bool = false
 	var step_started: bool = false
+	var require_coin: bool = false
+	var waiting_reload: bool = false
+	var coin: Node
 
 	func delta_hint() -> float:
 		return 1.0 / Engine.physics_ticks_per_second
@@ -98,6 +106,7 @@ class Bot extends Node:
 				return
 			player = scene.get_node("Player")
 			diamond = scene.find_child("Diamond", true, false)
+			coin = scene.find_child("SecretCoin", true, false)
 			started = true
 			next_step()
 			return
@@ -105,8 +114,23 @@ class Bot extends Node:
 		total_time += delta
 		step_time += delta
 
+		if waiting_reload:
+			# ["kill"]: espera a que el nivel se recargue (punto de control) y sigue.
+			var cur: Node = get_tree().current_scene
+			if cur != null and cur != scene and cur.has_node("Player"):
+				scene = cur
+				player = scene.get_node("Player")
+				diamond = scene.find_child("Diamond", true, false)
+				coin = scene.find_child("SecretCoin", true, false)
+				waiting_reload = false
+				next_step()
+			return
+
 		if diamond != null and is_instance_valid(diamond) and diamond.get("collected"):
-			finish("OK (%.1fs)" % total_time)
+			if require_coin and coin_pending():
+				finish("FALLO: llegó al diamante sin la moneda secreta")
+			else:
+				finish(("OK + moneda (%.1fs)" if require_coin else "OK (%.1fs)") % total_time)
 			return
 
 		if player.get("is_dead"):
@@ -128,6 +152,9 @@ class Bot extends Node:
 		step_started = true
 		if run_step(current()):
 			next_step()
+
+	func coin_pending() -> bool:
+		return coin != null and is_instance_valid(coin) and not coin.get("collected")
 
 	func current() -> Array:
 		return steps[index] if index >= 0 and index < steps.size() else []
@@ -177,7 +204,7 @@ class Bot extends Node:
 				return step_time >= float(s[1])
 			"jump":
 				# ["jump"] o ["jump", "right"/"left", segundos]
-				if s.size() > 1:
+				if s.size() > 1 and str(s[1]) in ["left", "right"]:
 					Input.action_press("move_" + str(s[1]))
 				if first_frame:
 					Input.action_press("jump")
@@ -209,6 +236,21 @@ class Bot extends Node:
 					var c: KinematicCollision2D = player.get_slide_collision(i)
 					print("    choque con ", c.get_collider(), " normal=", c.get_normal(), " pos=", c.get_position(), " player=", player.global_position)
 				return step_time > float(s[1]) if s.size() > 1 else step_time > 0.1
+			"wait_box":
+				# ["wait_box", "Ruta/Caja", y]: espera a que la caja suba por encima de y
+				var box: Node2D = scene.get_node(s[1])
+				return box.global_position.y < float(s[2]) and box.get("velocity").y < 0.0
+			"until_y":
+				# ["until_y", y]: espera a que el jugador suba por encima de y
+				return player.global_position.y < float(s[1])
+			"kill":
+				player.call("die", player.global_position)
+				waiting_reload = true
+				return false
+			"teleport":
+				player.global_position = Vector2(float(s[1]), float(s[2]))
+				player.velocity = Vector2.ZERO
+				return true
 			"print":
 				# ["print", "Ruta/Nodo", "propiedad"] (depuración)
 				var n: Node = scene.get_node(s[1])

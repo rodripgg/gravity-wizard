@@ -54,6 +54,10 @@ func build_level_buttons() -> void:
 		var button: Button = Button.new()
 		button.text = str(i)
 		button.custom_minimum_size = Vector2(56, 48)
+		if Game.has_secret(i):
+			# Moneda secreta encontrada en este nivel.
+			button.icon = preload("res://assets/sprites/objects/secret_coin.png")
+			button.custom_minimum_size = Vector2(76, 48)
 		button.disabled = i > Game.unlocked_level
 		button.tooltip_text = "Bloqueado" if button.disabled else "Nivel %d" % i
 		button.pressed.connect(Game.goto_level.bind(i))

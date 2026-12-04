@@ -24,8 +24,20 @@ El juego tiene portada ("pulsa para empezar", adaptada a teclado, mando o tácti
 volumen, controles), menú de pausa, música, efectos de sonido y guarda el progreso
 (`user://save.cfg`).
 
-El maná **no se regenera**: el hechizo cuesta 15 y la inversión propia 25. Si te
-quedas sin maná, reinicia con R.
+El maná (barra morada) **no se regenera**: el hechizo cuesta 15 y la inversión propia 25.
+Los orbes morados lo recargan y los puntos de control (banderas) lo rellenan. Si te
+quedas sin maná, R reinicia desde el último punto de control; "Reiniciar" en la pausa,
+desde el principio.
+
+Cada nivel desde el 3 esconde una **moneda secreta** (icono bajo la barra de maná y en
+el selector de niveles). Una caja que te cae encima te aplasta.
+
+**Game feel**: polvo al correr y aterrizar, estiramiento al saltar/caer, partículas
+moradas en hechizos e inversiones, temblor de cámara por "trauma" y pausa breve al
+morir (`scripts/autoload/fx.gd`, autoload `FX`). Salto con *coyote time*, *buffer* y
+altura variable. La cámara (`scripts/fx/game_camera.gd`) mira hacia delante y deja
+margen extra en táctil para que los botones no tapen al mago. Los botones táctiles
+se hunden al pulsarlos; *Saltar* está justo encima de *Invertir gravedad*.
 
 ## Niveles
 
@@ -35,17 +47,30 @@ quedas sin maná, reinicia con R.
 | 2 | Pasarelas flotantes | Cajas flotantes como plataformas |
 | 3 | Mundo al revés | Invertir la gravedad propia |
 | 4 | Caja al techo | Mandar una caja a un botón del techo |
-| 5 | Palancas | Palancas que activan y desactivan mecanismos |
-| 6 | La llave | Llaves y bloques con candado |
-| 7 | Resortes | Resortes en el suelo y en el techo |
-| 8 | Maná escaso | Gestionar el maná con orbes |
-| 9 | Dos botones | Empujar cajas y combinar dos botones |
-| 10 | Caja por el techo | Llevar una caja por el techo y bajarla |
-| 11 | Pozo vertical | Subir "cayendo hacia arriba" |
-| 12 | Cadena de mecanismos | Palanca, llave y caja con poco maná |
-| 13 | Vaivén | Puentes alternos e inversión en pleno salto |
-| 14 | Fortaleza | Dos pisos, caja, llave y orbes |
-| 15 | La cima | Prueba final con todo lo anterior |
+| 5 | Palancas | Causa y efecto, orden y punto de vista |
+| 6 | La llave | Rodeo por una cueva con regreso por otro sitio |
+| 7 | Resortes | Arco vertical, aplastadoras con ritmo, salto de fe |
+| 8 | Maná escaso | Elegir ruta según el maná; primer punto de control |
+| 9 | Dos botones | Empujar cajas a ranuras |
+| 10 | Caja por el techo | El mundo al revés como espejo |
+| 11 | Pozo vertical | Subir "cayendo hacia arriba" en zigzag |
+| 12 | Cadena de mecanismos | Palanca, llave, caja y botón encadenados |
+| 13 | Vaivén | Una palanca pone un puente y quita otro (también en el techo) |
+| 14 | Fortaleza | Dentro/fuera y dos plantas unidas por un pozo |
+| 15 | La cima | Examen final: cuatro pisos hacia arriba |
+
+### Principios de diseño
+
+Los niveles 3-15 se rediseñaron siguiendo *Run and Jump: The Meaning of the 2D
+Platformer* (Peter McDonald). Cada nivel lleva una nota `design` en `tools/levels.py`.
+- **Cinco pares espaciales**: arco horizontal/vertical, estrecho/abierto,
+  dentro/fuera (rodeos con regreso anticipado), plano/profundo y cámara fija/en
+  movimiento.
+- **Enseñar → desarrollar → giro → prueba**, con respiros (puntos de control, tramos
+  tranquilos) tras los picos de tensión.
+- **Los coleccionables guían**: los orbes marcan la línea segura o pagan un rodeo.
+- **"Cada juego son dos juegos"**: las monedas secretas siguen siempre la misma regla
+  (están en el techo o tras un rodeo, sólo se ven mirando "al revés").
 
 ## Objetos (`scenes/objects`)
 
@@ -58,7 +83,10 @@ quedas sin maná, reinicia con R.
 - **Lever**: palanca. Cada impacto del hechizo alterna su estado y avisa a sus `targets`.
 - **Key / LockBlock**: la llave abre los bloques con el mismo `lock_id`.
 - **Spring**: resorte que lanza al jugador o a las cajas. Rótalo 180° para el techo.
-- **ManaOrb**: recarga `mana_amount` puntos de maná.
+- **ManaOrb**: orbe morado que recarga `mana_amount` puntos de maná.
+- **Checkpoint**: bandera; guarda posición, gravedad y maná (`refill_mana`).
+- **SecretCoin**: moneda secreta del nivel (se guarda en `progress/secrets`).
+- Una caja que cae sobre el jugador a más de `crush_speed` lo aplasta.
 - **Spike**, **Diamond** (meta del nivel, con `next_level_path`).
 
 Si el jugador sale de los límites de la cámara (`CameraBounds`), muere.
@@ -74,13 +102,19 @@ Si el jugador sale de los límites de la cámara (`CameraBounds`), muere.
   ```
   Ojo: regenerar sobrescribe la escena. Si editas un nivel desde Godot, no lo
   vuelvas a generar.
+- `tools/make_object_sprites.py`: genera el orbe de maná, su brillo y la moneda secreta.
 - `tools/make_audio.py`: genera por síntesis los efectos (`assets/audio/sfx`) y las
   dos músicas en bucle (`assets/audio/music`). Requiere `numpy`.
 - `tests/bot_runner.gd` + `tests/solutions.gd`: un bot simula las entradas del jugador
   y comprueba que cada nivel se puede completar.
+  `secret` comprueba además la ruta de la moneda secreta. Comandos del bot
+  documentados al principio de `tests/solutions.gd`.
   ```bash
   GODOT=/ruta/a/godot tests/run.sh all
+  GODOT=/ruta/a/godot tests/run.sh secret all
   ```
+- `tests/screenshot.gd`: captura de un nivel para revisar el encuadre
+  (`godot -s res://tests/screenshot.gd -- 12 salida.png [touch] [x,y]`).
 
 ## Publicar en la web (Cloudflare Workers + GitHub)
 

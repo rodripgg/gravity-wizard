@@ -32,7 +32,10 @@ func _on_body_entered(body: Node) -> void:
 		return
 
 	collected = true
+	Game.note_collected(self)
 	Game.play_sfx("key", 0.0)
+	FX.burst(global_position, FX.GOLD, 16, 90.0, Vector2.ZERO, 180.0, 0.5, Vector2.ZERO, 2.0)
+	FX.shake(0.12)
 	get_tree().call_group("lock_blocks", "unlock", lock_id)
 	get_tree().create_timer(0.25).timeout.connect(Game.play_sfx.bind("unlock", 0.0))
 
@@ -41,3 +44,10 @@ func _on_body_entered(body: Node) -> void:
 	tween.tween_property(sprite, "scale", Vector2(1.6, 1.6), 0.25)
 	tween.tween_property(sprite, "modulate:a", 0.0, 0.25)
 	tween.chain().tween_callback(queue_free)
+
+
+## Al volver a un punto de control: la llave ya estaba recogida.
+func restore_collected() -> void:
+	collected = true
+	get_tree().call_group("lock_blocks", "unlock", lock_id, true)
+	queue_free()

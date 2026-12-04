@@ -67,6 +67,7 @@ func _draw() -> void:
 
 func impact() -> void:
 	has_arrived = true
+	FX.burst(global_position, FX.PURPLE_LIGHT, 8, 70.0, -direction, 70.0, 0.3, Vector2.ZERO, 1.6)
 
 	if target_object != null:
 		if is_instance_valid(target_object) and target_object.has_method("apply_gravity_spell"):

@@ -30,6 +30,8 @@ Leyenda del mapa (1 carácter = 1 tile de 18x18 px):
   K  llave                     X  bloque con candado
   S  resorte (suelo o techo, se orienta solo)
   M  orbe de maná
+  C  punto de control (suelo o techo, se orienta solo)
+  $  moneda secreta (opcional, una por nivel)
   a-h  celdas de un puente/compuerta; su tipo se define en "groups":
        "show" = aparece al activarse (puente), "hide" = desaparece al activarse (compuerta)
   Los botones y palancas se enlazan, en orden de lectura (fila a fila, de izquierda
@@ -75,8 +77,10 @@ EXT = [
     ("PackedScene", "res://scenes/objects/LockBlock.tscn", None, "lock"),
     ("PackedScene", "res://scenes/objects/Spring.tscn", None, "spring"),
     ("PackedScene", "res://scenes/objects/ManaOrb.tscn", None, "orb"),
+    ("PackedScene", "res://scenes/objects/Checkpoint.tscn", None, "checkpoint"),
+    ("PackedScene", "res://scenes/objects/SecretCoin.tscn", None, "coin"),
 ]
-OBJECT_CHARS = set("PD^BF_LKXSM")
+OBJECT_CHARS = set("PD^BF_LKXSMC$")
 PI = 3.1415927
 
 
@@ -229,7 +233,10 @@ class Level:
             sid = "RectangleShape2D_%s" % g
             # Los tiles de terreno tienen la superficie 2 px por debajo del borde del tile:
             # el puente horizontal se baja 2 px para quedar al ras del suelo (igual que en Level01).
-            inset = 0 if (vertical or gw == 1) else 2
+            # En el techo (terreno al lado que acaba en esta fila) la superficie útil también
+            # queda 2 px por dentro del tile: el puente se sube 2 px para no dejar un escalón.
+            ceiling = self.solid(gx - 1, gy) and not self.solid(gx - 1, gy + 1)
+            inset = 0 if (vertical or gw == 1) else (-2 if ceiling else 2)
             subs.append('[sub_resource type="RectangleShape2D" id="%s"]\nsize = %s\n' % (sid, v2(gw * T, gh * T)))
             starts_active = kind == "hide"
             node('[node name="%s" type="StaticBody2D" parent="Interactables"]\nposition = %s\nscript = ExtResource("%s")\n'
@@ -297,6 +304,13 @@ class Level:
                     node('[node name="%s" parent="Interactables" instance=ExtResource("%s")]\nposition = %s\n%s%s'
                          % (uname("Spring"), ids["spring"], v2(cx, cy), rot(self.orient(x, y)),
                             "launch_speed = %s\n" % d["spring_speed"] if "spring_speed" in d else ""))
+                elif c == "C":
+                    node('[node name="%s" parent="Interactables" instance=ExtResource("%s")]\nposition = %s\n%s%s'
+                         % (uname("Checkpoint"), ids["checkpoint"], v2(cx, cy), rot(self.orient(x, y)),
+                            "refill_mana = %s\n" % d["checkpoint_mana"] if "checkpoint_mana" in d else ""))
+                elif c == "$":
+                    node('[node name="SecretCoin" parent="Interactables" instance=ExtResource("%s")]\nposition = %s\n'
+                         % (ids["coin"], v2(cx, cy)))
                 elif c == "M":
                     node('[node name="%s" parent="Interactables" instance=ExtResource("%s")]\nposition = %s\n%s'
                          % (uname("ManaOrb"), ids["orb"], v2(cx, cy), "mana_amount = %s\n" % d["orb_amount"] if "orb_amount" in d else ""))
