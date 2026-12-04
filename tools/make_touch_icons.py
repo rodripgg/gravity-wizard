@@ -96,12 +96,24 @@ def rotate_icon():
     arrow(d, (150 * u, 44 * u), (0.6, 0.8), 0, 7 * u, 18 * u, GOLD)
     im.resize((size, size), Image.LANCZOS).save(OUT / "rotate_device.png")
 
+def pulse_icon():
+    im, d, s = base(128)
+    u = SS
+    # figura en el centro y ondas concéntricas (pulso gravitatorio)
+    d.ellipse((58 * u, 54 * u, 70 * u, 66 * u), fill=INK)
+    d.rounded_rectangle((57 * u, 66 * u, 71 * u, 82 * u), radius=4 * u, fill=INK)
+    for r in (26, 38):
+        d.arc((64 * u - r * u, 68 * u - r * u, 64 * u + r * u, 68 * u + r * u), 200, 340, fill=GOLD, width=6 * u)
+        d.arc((64 * u - r * u, 68 * u - r * u, 64 * u + r * u, 68 * u + r * u), 20, 160, fill=GOLD, width=6 * u)
+    save(im, 128, "touch_pulse.png")
+
 
 if __name__ == "__main__":
     move_icon("touch_left.png", -1)
     move_icon("touch_right.png", 1)
     jump_icon()
     flip_icon()
+    pulse_icon()
     pause_icon()
     rotate_icon()
     print("Iconos generados en", OUT)

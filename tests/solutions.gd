@@ -7,6 +7,7 @@ extends RefCounted
 ##   ["land"]                        espera a tocar suelo
 ##   ["flip"]                        invierte la gravedad propia
 ##   ["flip_move", dir, seg]         invierte y se mueve
+##   ["pulse"] / ["pulse", dir, seg] pulso gravitatorio (opcionalmente moviéndose)
 ##   ["shoot", objetivo]             dispara el hechizo a un Vector2 o a la ruta de un nodo
 ##   ["wait", seg]
 ##   ["wait_box", ruta, y]           espera a que una caja suba por encima de y
@@ -108,6 +109,36 @@ const LEVELS: Dictionary = {
 		["land"], ["walk", 990], ["flip"], ["land"], ["walk", 820], ["flip"],
 		["land"], ["walk", 515], ["flip"], ["land"], ["walk", 153],
 	],
+	16: [
+		["walk", 150], ["walk", 400], ["land"], ["walk", 440], ["walk", 520], ["land"],
+		["walk", 640], ["wait", 0.5], ["walk", 680], ["land"], ["walk", 880], ["walk", 1020],
+		["jump", "right", 0.6], ["land"], ["walk", 1300], ["land"], ["walk", 1413],
+	],
+	17: [
+		["walk", 160], ["land"], ["flip"], ["land"], ["walk", 700], ["flip"],
+		["land"], ["walk", 790], ["shoot", "Objects/GravityBox"], ["wait", 1.2], ["walk", 870], ["land"],
+		["flip"], ["land"], ["walk", 983], ["wait", 0.8], ["walk", 1060], ["wait", 0.4],
+		["walk", 1190], ["flip"], ["land"], ["walk", 1240], ["jump", "right", 0.4], ["land"],
+		["flip"], ["land"], ["walk", 1530], ["jump", "right", 0.6], ["land"], ["walk", 1855],
+		["flip"], ["land"], ["walk", 1917],
+	],
+	18: [
+		["walk", 120], ["wait", 1.2], ["walk", 290], ["wait_box", "Objects/GravityBox2", 552], ["walk", 580], ["wait", 1.2],
+		["walk", 400], ["wait_box", "Objects/GravityBox", 336], ["walk", 200], ["wait", 1.2], ["walk", 260], ["shoot", "Interactables/Lever"],
+		["wait", 0.6], ["walk", 729],
+	],
+	19: [
+		["walk", 80], ["shoot", "Objects/GravityBox2"], ["wait", 1.0], ["walk", 480], ["shoot", "Objects/GravityBox3"], ["wait", 1.2],
+		["walk", 790], ["flip"], ["land"], ["shoot", "Objects/GravityBox"], ["wait", 1.0], ["shoot", "Objects/GravityBox"],
+		["wait", 1.5], ["flip"], ["land"], ["walk", 855], ["land"], ["walk", 1062],
+		["jump", "up", 0.3], ["right", 0.4], ["land"], ["walk", 1269],
+	],
+	20: [
+		["walk", 80], ["shoot", "Objects/GravityBox"], ["wait", 1.0], ["shoot", "Objects/GravityBox"], ["wait", 1.5], ["walk", 225],
+		["land"], ["walk", 720], ["shoot", "Objects/GravityBox3"], ["wait", 1.5], ["walk", 830], ["wait", 1.4],
+		["walk", 950], ["walk", 1100], ["land"], ["shoot", "Objects/GravityBox2"], ["wait", 1.0], ["shoot", "Objects/GravityBox2"],
+		["wait", 1.5], ["walk", 1150], ["land"], ["jump", "right", 0.5], ["land"], ["walk", 1359],
+	],
 }
 
 const SECRETS: Dictionary = {
@@ -205,5 +236,39 @@ const SECRETS: Dictionary = {
 		["flip"], ["land"], ["walk", 873], ["walk", 1071], ["flip"], ["land"],
 		["walk", 990], ["flip"], ["land"], ["walk", 820], ["flip"], ["land"],
 		["walk", 515], ["flip"], ["land"], ["walk", 153],
+	],
+	16: [
+		["walk", 117], ["flip"], ["land"], ["flip"], ["land"], ["walk", 400],
+		["land"], ["walk", 440], ["walk", 520], ["land"], ["walk", 640], ["wait", 0.5],
+		["walk", 680], ["land"], ["walk", 880], ["walk", 1020], ["jump", "right", 0.6], ["land"],
+		["walk", 1300], ["land"], ["walk", 1413],
+	],
+	17: [
+		["walk", 160], ["land"], ["flip"], ["land"], ["walk", 700], ["flip"],
+		["land"], ["walk", 790], ["shoot", "Objects/GravityBox"], ["wait", 1.2], ["walk", 870], ["land"],
+		["flip"], ["land"], ["walk", 983], ["wait", 0.8], ["walk", 1060], ["wait", 0.4],
+		["walk", 1190], ["flip"], ["land"], ["walk", 1240], ["jump", "right", 0.4], ["land"],
+		["flip"], ["land"], ["walk", 1530], ["jump", "right", 0.6], ["land"], ["walk", 1855],
+		["walk", 1962], ["land"], ["flip"], ["land"], ["walk", 1917],
+	],
+	18: [
+		["walk", 120], ["wait", 1.2], ["walk", 290], ["wait_box", "Objects/GravityBox2", 552], ["walk", 580], ["wait", 1.2],
+		["walk", 400], ["wait_box", "Objects/GravityBox", 336], ["walk", 200], ["wait", 1.2], ["walk", 260], ["flip"],
+		["land"], ["walk", 63], ["flip"], ["land"], ["walk", 260], ["shoot", "Interactables/Lever"],
+		["wait", 0.6], ["walk", 729],
+	],
+	19: [
+		["walk", 80], ["shoot", "Objects/GravityBox2"], ["wait", 1.0], ["walk", 480], ["shoot", "Objects/GravityBox3"], ["wait", 1.2],
+		["walk", 790], ["flip"], ["land"], ["shoot", "Objects/GravityBox"], ["wait", 1.0], ["shoot", "Objects/GravityBox"],
+		["wait", 1.5], ["flip"], ["land"], ["walk", 855], ["land"], ["walk", 702],
+		["walk", 815], ["jump", "right", 0.35], ["land"], ["walk", 1062], ["jump", "up", 0.3], ["right", 0.4],
+		["land"], ["walk", 1269],
+	],
+	20: [
+		["walk", 117], ["flip"], ["land"], ["walk", 150], ["flip"], ["land"],
+		["walk", 80], ["shoot", "Objects/GravityBox"], ["wait", 1.0], ["shoot", "Objects/GravityBox"], ["wait", 1.5], ["walk", 225],
+		["land"], ["walk", 720], ["shoot", "Objects/GravityBox3"], ["wait", 1.5], ["walk", 830], ["wait", 1.4],
+		["walk", 950], ["walk", 1100], ["land"], ["shoot", "Objects/GravityBox2"], ["wait", 1.0], ["shoot", "Objects/GravityBox2"],
+		["wait", 1.5], ["walk", 1150], ["land"], ["jump", "right", 0.5], ["land"], ["walk", 1359],
 	],
 }

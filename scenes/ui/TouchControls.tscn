@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/touch_jump.png" id="4_jump"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/touch_flip.png" id="5_flip"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/touch_pause.png" id="6_pause"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/touch_pulse.png" id="7_pulse"]
 
 [node name="TouchControls" type="CanvasLayer"]
 layer = 70
@@ -28,6 +29,10 @@ action = "jump"
 [node name="Flip" type="TouchScreenButton" parent="."]
 texture_normal = ExtResource("5_flip")
 action = "flip_self_gravity"
+
+[node name="Pulse" type="TouchScreenButton" parent="."]
+texture_normal = ExtResource("7_pulse")
+action = "pulse"
 
 [node name="Pause" type="TouchScreenButton" parent="."]
 texture_normal = ExtResource("6_pause")

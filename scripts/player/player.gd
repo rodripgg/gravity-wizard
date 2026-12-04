@@ -65,6 +65,14 @@ var gravity_flip_tween: Tween
 @export var current_mana: float = 100.0
 @export var spell_mana_cost: float = 15.0
 @export var self_gravity_mana_cost: float = 25.0
+
+@export_category("Gravity Pulse")
+## Pulso gravitatorio (desde el nivel Game.PULSE_LEVEL): impulso contra la propia
+## gravedad (sirve como salto en el aire) y empuja las cajas cercanas.
+@export var pulse_mana_cost: float = 20.0
+@export var pulse_velocity: float = 330.0
+@export var pulse_radius: float = 80.0
+@export var pulse_cooldown: float = 0.35
 @export var mana_regen_per_second: float = 0.0
 @onready var mana_bar: ProgressBar = $HUD/ManaPanel/ManaBar
 
@@ -126,6 +134,7 @@ func _physics_process(delta: float) -> void:
 		update_squash(delta)
 		return
 	handle_mana_regeneration(delta)
+	update_visual_settle(delta)
 	handle_aiming()
 	handle_spell()
 	handle_movement(delta)
@@ -282,14 +291,16 @@ func play_animation(animation_name: String) -> void:
 		animated_sprite.play(animation_name)
 
 
-func invert_gravity() -> void:
+func invert_gravity(update_visuals: bool = true) -> void:
 	gravity_dir *= -1.0
 	up_direction = -gravity_dir
 	# Elimina velocidad vertical anterior para evitar saltos raros al invertir.
 	velocity = velocity.slide(gravity_dir)
 	# Pequeño desplazamiento para no quedar pegado a la superficie anterior.
 	global_position += gravity_dir * gravity_flip_safe_offset
-	update_visual_orientation(true)
+	if update_visuals:
+		visual_settle_timer = 0.0
+		update_visual_orientation(true)
 
 
 func apply_gravity_spell() -> void:
@@ -310,6 +321,74 @@ func handle_spell() -> void:
 		cast_gravity_spell()
 	if Input.is_action_just_pressed("flip_self_gravity"):
 		cast_self_gravity_spell()
+	if Input.is_action_just_pressed("pulse"):
+		cast_pulse()
+
+
+var pulse_ready_frame: int = 0
+
+
+func pulse_available() -> bool:
+	var scene: Node = get_tree().current_scene
+	return scene != null and int(scene.get("level_number")) >= Game.PULSE_LEVEL
+
+
+func cast_pulse() -> void:
+	if is_dead or not pulse_available():
+		return
+	if Engine.get_physics_frames() < pulse_ready_frame:
+		return
+	if not consume_mana(pulse_mana_cost):
+		Game.play_sfx("no_mana", 0.0)
+		return
+	pulse_ready_frame = Engine.get_physics_frames() + int(pulse_cooldown * Engine.physics_ticks_per_second)
+	Game.play_sfx("flip", 0.2)
+	# Impulso contra la gravedad (como un salto, también en el aire).
+	velocity = velocity.slide(gravity_dir) - gravity_dir * pulse_velocity
+	is_jumping = false
+	coyote_timer = 0.0
+	squash = Vector2(0.7, 1.35)
+	FX.burst(global_position, FX.PURPLE, 26, 220.0, Vector2.ZERO, 180.0, 0.35, Vector2.ZERO, 2.4)
+	FX.burst(get_feet_position(), FX.PURPLE_LIGHT, 14, 160.0, gravity_dir, 50.0, 0.3, Vector2.ZERO, 2.0)
+	FX.shake(0.25)
+	for box in get_tree().get_nodes_in_group("gravity_boxes"):
+		var b: Node2D = box as Node2D
+		var d: Vector2 = b.global_position - global_position
+		if d.length() > pulse_radius:
+			continue
+		var dir: float = sign(d.x) if abs(d.x) > 2.0 else float(facing_dir)
+		b.call("pulse_push", dir)
+
+
+var visual_settle_timer: float = 0.0
+var last_zone_flip_frame: int = -1000
+
+
+## Zona de gravedad: invierte al mago al entrar y al salir (sin gastar maná).
+## En el borde abierto de una zona (ascensor) el mago "flota" invirtiéndose
+## muy seguido: el dibujo solo gira cuando la gravedad lleva un rato estable,
+## y los efectos no se repiten.
+func zone_flip() -> bool:
+	if is_dead:
+		return true
+	invert_gravity(false)
+	visual_settle_timer = 0.12
+	var frame: int = Engine.get_physics_frames()
+	if frame - last_zone_flip_frame > int(0.3 * Engine.physics_ticks_per_second):
+		FX.magic(global_position, 8, 60.0)
+		Game.play_sfx("flip", 0.3)
+		squash = Vector2(0.8, 1.2)
+	last_zone_flip_frame = frame
+	is_jumping = false
+	return true
+
+
+func update_visual_settle(delta: float) -> void:
+	if visual_settle_timer <= 0.0:
+		return
+	visual_settle_timer -= delta
+	if visual_settle_timer <= 0.0:
+		update_visual_orientation(true)
 
 func cast_gravity_spell() -> void:
 	if not can_cast_spell:

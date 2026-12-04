@@ -61,9 +61,10 @@ func burst(
 	ramp.set_color(1, Color(color.r, color.g, color.b, 0.0))
 	p.color_ramp = ramp
 	p.z_index = z
-	p.global_position = position
-	scene.add_child(p)
+	p.position = position
 	p.emitting = true
+	# Diferido: puede llamarse mientras la escena se está montando o desmontando.
+	scene.add_child.call_deferred(p)
 	get_tree().create_timer(lifetime + 0.2, false).timeout.connect(p.queue_free)
 
 

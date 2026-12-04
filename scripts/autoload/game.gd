@@ -4,6 +4,8 @@ extends Node
 
 const SETTINGS_PATH: String = "user://settings.cfg"
 const SAVE_PATH: String = "user://save.cfg"
+## Desde este nivel el mago tiene el pulso gravitatorio.
+const PULSE_LEVEL: int = 21
 const LEVEL_PATH_FORMAT: String = "res://scenes/levels/Level%02d.tscn"
 const MAIN_MENU_PATH: String = "res://scenes/ui/MainMenu.tscn"
 

@@ -18,7 +18,8 @@ const BASE_DEPTH: float = 8.0
 @onready var jump_button: TouchScreenButton = $Jump
 @onready var flip_button: TouchScreenButton = $Flip
 @onready var pause_button: TouchScreenButton = $Pause
-@onready var buttons: Array[TouchScreenButton] = [left_button, right_button, jump_button, flip_button, pause_button]
+@onready var pulse_button: TouchScreenButton = $Pulse
+@onready var buttons: Array[TouchScreenButton] = [left_button, right_button, jump_button, flip_button, pulse_button, pause_button]
 
 var faces: Dictionary = {}
 var tweens: Dictionary = {}
@@ -30,6 +31,12 @@ func _ready() -> void:
 		setup_button(button)
 	add_caption(jump_button, "Saltar")
 	add_caption(flip_button, "Invertir gravedad")
+	add_caption(pulse_button, "Pulso")
+	# El pulso solo aparece en los niveles en que ya se tiene.
+	var scene: Node = get_parent()
+	pulse_button.visible = scene != null and int(scene.get("level_number")) >= Game.PULSE_LEVEL
+	if not pulse_button.visible:
+		buttons.erase(pulse_button)
 	layout()
 	get_viewport().size_changed.connect(layout)
 
@@ -89,7 +96,7 @@ func layout() -> void:
 	var size: Vector2 = get_viewport().get_visible_rect().size
 	var s: float = BUTTON_SIZE / 128.0
 	var b: float = BUTTON_SIZE
-	for button in [left_button, right_button, jump_button, flip_button]:
+	for button in [left_button, right_button, jump_button, flip_button, pulse_button]:
 		button.scale = Vector2(s, s)
 
 	var bottom_y: float = size.y - b - MARGIN - LABEL_SPACE * s
@@ -99,6 +106,8 @@ func layout() -> void:
 	var right_x: float = size.x - b - MARGIN
 	flip_button.position = Vector2(right_x, bottom_y)
 	jump_button.position = Vector2(right_x, bottom_y - b - LABEL_SPACE * s - 12.0)
+	# Pulso a la izquierda de Saltar.
+	pulse_button.position = Vector2(right_x - b - MARGIN, jump_button.position.y)
 	pause_button.position = Vector2(size.x - 96.0 - MARGIN, MARGIN)
 
 

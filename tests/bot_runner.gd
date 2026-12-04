@@ -64,7 +64,7 @@ func _on_bot_finished(result: String, bot: Node) -> void:
 
 
 func release_all() -> void:
-	for a in ["move_left", "move_right", "jump", "shoot", "flip_self_gravity", "aim_left", "aim_right", "aim_up", "aim_down"]:
+	for a in ["move_left", "move_right", "jump", "shoot", "flip_self_gravity", "pulse", "aim_left", "aim_right", "aim_up", "aim_down"]:
 		Input.action_release(a)
 
 
@@ -174,7 +174,7 @@ class Bot extends Node:
 			print("  [%02d] t=%.2f pos=%s mana=%s paso %d %s" % [level, total_time, player.global_position.round(), player.get("current_mana"), index, str(current())])
 
 	func release_moves() -> void:
-		for a in ["move_left", "move_right", "jump", "shoot", "flip_self_gravity", "aim_left", "aim_right", "aim_up", "aim_down"]:
+		for a in ["move_left", "move_right", "jump", "shoot", "flip_self_gravity", "pulse", "aim_left", "aim_right", "aim_up", "aim_down"]:
 			Input.action_release(a)
 
 	func target_pos(t) -> Vector2:
@@ -215,6 +215,13 @@ class Bot extends Node:
 				if first_frame:
 					Input.action_press("flip_self_gravity")
 				return step_time >= 0.05
+			"pulse":
+				# ["pulse"] o ["pulse", "right"/"left", segundos]: pulso gravitatorio
+				if s.size() > 1:
+					Input.action_press("move_" + str(s[1]))
+				if first_frame:
+					Input.action_press("pulse")
+				return step_time >= (float(s[2]) if s.size() > 2 else 0.05)
 			"flip_move":
 				# ["flip_move", "right"/"left", segundos]: invierte y se mueve
 				Input.action_press("move_" + str(s[1]))

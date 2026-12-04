@@ -16,6 +16,8 @@
 [ext_resource type="PackedScene" path="res://scenes/objects/ManaOrb.tscn" id="14_orb"]
 [ext_resource type="PackedScene" path="res://scenes/objects/Checkpoint.tscn" id="15_checkpoint"]
 [ext_resource type="PackedScene" path="res://scenes/objects/SecretCoin.tscn" id="16_coin"]
+[ext_resource type="PackedScene" path="res://scenes/objects/FragileBlock.tscn" id="17_fragile"]
+[ext_resource type="PackedScene" path="res://scenes/objects/GravityZone.tscn" id="18_zone"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_a"]
 size = Vector2(180, 18)
@@ -139,7 +141,7 @@ position = Vector2(369, 135)
 
 [node name="Diamond" parent="Interactables" instance=ExtResource("7_diamond")]
 position = Vector2(153, 153)
-next_level_path = "res://scenes/ui/WinScreen.tscn"
+next_level_path = "res://scenes/levels/Level16.tscn"
 
 [node name="LockBlock7" parent="Interactables" instance=ExtResource("12_lock")]
 position = Vector2(369, 153)

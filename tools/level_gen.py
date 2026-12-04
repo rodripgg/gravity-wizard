@@ -32,6 +32,11 @@ Leyenda del mapa (1 carácter = 1 tile de 18x18 px):
   M  orbe de maná
   C  punto de control (suelo o techo, se orienta solo)
   $  moneda secreta (opcional, una por nivel)
+  H  caja de plomo (no se empuja; al caer rompe bloques frágiles)
+  U  caja ligera (cae hacia arriba, no aplasta, el pulso la lanza lejos)
+  =  bloque frágil (lo rompe una caja de plomo al caerle encima)
+  z  zona de gravedad (cada grupo conexo de "z" forma un rectángulo; invierte
+     la gravedad del mago y de las cajas mientras están dentro)
   a-h  celdas de un puente/compuerta; su tipo se define en "groups":
        "show" = aparece al activarse (puente), "hide" = desaparece al activarse (compuerta)
   Los botones y palancas se enlazan, en orden de lectura (fila a fila, de izquierda
@@ -79,8 +84,10 @@ EXT = [
     ("PackedScene", "res://scenes/objects/ManaOrb.tscn", None, "orb"),
     ("PackedScene", "res://scenes/objects/Checkpoint.tscn", None, "checkpoint"),
     ("PackedScene", "res://scenes/objects/SecretCoin.tscn", None, "coin"),
+    ("PackedScene", "res://scenes/objects/FragileBlock.tscn", None, "fragile"),
+    ("PackedScene", "res://scenes/objects/GravityZone.tscn", None, "zone"),
 ]
-OBJECT_CHARS = set("PD^BF_LKXSMC$")
+OBJECT_CHARS = set("PD^BF_LKXSMC$HU=z")
 PI = 3.1415927
 
 
@@ -117,7 +124,28 @@ class Level:
 
     def support(self, x, y):
         c = self.ch(x, y)
-        return c == "#" or c == "X" or c in self.groups
+        return c == "#" or c == "X" or c == "=" or c in self.groups
+
+    def zones(self):
+        """Rectángulos (x, y, w, h) que envuelven cada grupo conexo de "z"."""
+        seen, out = set(), []
+        for y in range(self.h):
+            for x in range(self.w):
+                if self.ch(x, y) != "z" or (x, y) in seen:
+                    continue
+                stack, cells = [(x, y)], []
+                seen.add((x, y))
+                while stack:
+                    cx, cy = stack.pop()
+                    cells.append((cx, cy))
+                    for nx, ny in ((cx + 1, cy), (cx - 1, cy), (cx, cy + 1), (cx, cy - 1)):
+                        if 0 <= nx < self.w and 0 <= ny < self.h and (nx, ny) not in seen and self.ch(nx, ny) == "z":
+                            seen.add((nx, ny))
+                            stack.append((nx, ny))
+                xs = [c[0] for c in cells]
+                ys = [c[1] for c in cells]
+                out.append((min(xs), min(ys), max(xs) - min(xs) + 1, max(ys) - min(ys) + 1))
+        return out
 
     def orient(self, x, y):
         """Rotación para objetos que se apoyan en una superficie."""
@@ -279,9 +307,15 @@ class Level:
                 elif c == "^":
                     hazards.append('[node name="%s" parent="Hazards" instance=ExtResource("%s")]\nposition = %s\n%s'
                                    % (uname("Spike"), ids["spike"], v2(cx, cy), rot(self.orient(x, y))))
-                elif c in "BF":
+                elif c in "BFHU":
+                    extra = {"F": "starts_floating = true\n", "H": "weight = 1\n", "U": "weight = 2\n"}.get(c, "")
                     objects.append('[node name="%s" parent="Objects" instance=ExtResource("%s")]\nposition = %s\n%s'
-                                   % (uname("GravityBox"), ids["box"], v2(cx, cy + 1), "starts_floating = true\n" if c == "F" else ""))
+                                   % (uname("GravityBox"), ids["box"], v2(cx, cy + (-1 if c == "U" else 1)), extra))
+                elif c == "=":
+                    node('[node name="%s" parent="Interactables" instance=ExtResource("%s")]\nposition = %s\n'
+                         % (uname("FragileBlock"), ids["fragile"], v2(cx, cy)))
+                elif c == "z":
+                    pass  # zonas: se crean abajo, por grupos conexos
                 elif c in "_L":
                     gs = links.pop(0) if links else ""
                     if c == "_":
@@ -316,6 +350,9 @@ class Level:
                          % (uname("ManaOrb"), ids["orb"], v2(cx, cy), "mana_amount = %s\n" % d["orb_amount"] if "orb_amount" in d else ""))
                 elif c not in ".#" and c not in self.groups:
                     raise ValueError("Nivel %d: carácter desconocido %r en (%d,%d)" % (self.num, c, x, y))
+        for (zx, zy, zw, zh) in self.zones():
+            node('[node name="%s" parent="Interactables" instance=ExtResource("%s")]\nposition = %s\nsize = %s\n'
+                 % (uname("GravityZone"), ids["zone"], v2(zx * T, zy * T), v2(zw * T, zh * T)))
         if links:
             raise ValueError("Nivel %d: sobran links %r" % (self.num, links))
         if player_pos is None:
